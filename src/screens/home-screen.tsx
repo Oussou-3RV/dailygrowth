@@ -10,10 +10,15 @@ import { ProgressRing } from '@/components/progress-ring';
 import { Screen } from '@/components/screen';
 import { SectionHeader } from '@/components/section-header';
 import { TaskRow } from '@/components/task-row';
-import { sampleGoalProgress, sampleUserName } from '@/data/sample-data';
+import { sampleUserName } from '@/data/sample-data';
 import { getCompletedHabitIds } from '@/services/completions';
 import { computeDailyProgress, formatPercent } from '@/services/daily-progress';
 import { formatLongDate, fromDateKey } from '@/services/dates';
+import {
+  computeGoalProgress,
+  formatGoalProgress,
+  NO_PROGRESS_HINT,
+} from '@/services/goal-progress';
 import { isDueOn } from '@/services/habits';
 import { isForToday } from '@/services/tasks';
 import { useGrowthStore } from '@/store/growth-store';
@@ -34,7 +39,9 @@ export function HomeScreen() {
   const todayTasks = tasks.filter((task) => isForToday(task, today));
   // Le premier objectif en cours. Il n'y en a pas forcément.
   const focusGoal = goals.find((goal) => !goal.isCompleted);
-  const focusProgress = focusGoal ? (sampleGoalProgress[focusGoal.id] ?? 0) : 0;
+  const focusProgress = focusGoal
+    ? computeGoalProgress(focusGoal, habits, tasks, completions, today)
+    : null;
 
   const progress = computeDailyProgress(
     todayHabits.filter((habit) => completedHabitIds.includes(habit.id)).length,
@@ -44,7 +51,7 @@ export function HomeScreen() {
   );
 
   return (
-    <Screen>
+    <Screen compact>
       <BrandHeader title={`Bonjour ${sampleUserName} 👋`} tagline="Chaque petit effort compte.">
         <Text style={[typography.body, styles.muted]}>{formatLongDate(today)}</Text>
       </BrandHeader>
@@ -81,20 +88,24 @@ export function HomeScreen() {
 
       {focusGoal && (
         <Card style={styles.focus}>
+          {/* Une seule ligne : l'écran doit tenir avec cinq habitudes et deux tâches. */}
           <View style={styles.inline}>
             <Target size={18} color={colors.primaryDark} />
-            <Text style={[typography.bodyStrong, styles.green]}>Objectif en focus</Text>
-          </View>
-          <Text style={typography.section}>{focusGoal.title}</Text>
-          <View style={styles.inline}>
-            <ProgressBar
-              ratio={focusProgress}
-              label={`Progression : ${focusGoal.title}`}
-            />
-            <Text style={[typography.bodyStrong, styles.green]}>
-              {formatPercent(focusProgress)}
+            <Text style={[typography.bodyStrong, styles.focusTitle]} numberOfLines={1}>
+              <Text style={styles.green}>En focus : </Text>
+              {focusGoal.title}
             </Text>
           </View>
+          {focusProgress === null ? (
+            <Text style={typography.detail}>{NO_PROGRESS_HINT}</Text>
+          ) : (
+            <View style={styles.inline}>
+              <ProgressBar ratio={focusProgress} label={`Progression : ${focusGoal.title}`} />
+              <Text style={[typography.bodyStrong, styles.green]}>
+                {formatGoalProgress(focusProgress)}
+              </Text>
+            </View>
+          )}
         </Card>
       )}
     </Screen>
@@ -112,6 +123,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.lg,
+    paddingVertical: 5,
     paddingHorizontal: spacing.lg,
   },
   divider: {
@@ -127,6 +139,10 @@ const styles = StyleSheet.create({
   },
   focus: {
     gap: spacing.xs,
+    paddingVertical: 7,
+  },
+  focusTitle: {
+    flex: 1,
   },
   inline: {
     flexDirection: 'row',

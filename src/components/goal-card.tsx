@@ -8,14 +8,14 @@ import { ItemIcon } from '@/components/item-icon';
 import { ProgressBar } from '@/components/progress-bar';
 import { TargetIllustration } from '@/components/target-illustration';
 import type { Goal, Habit, Task } from '@/models';
-import { formatPercent } from '@/services/daily-progress';
 import { formatMonthYear, fromDateKey } from '@/services/dates';
+import { formatGoalProgress, NO_PROGRESS_HINT } from '@/services/goal-progress';
 import { colors, spacing, typography } from '@/theme';
 
 type GoalCardProps = {
   goal: Goal;
-  /** Entre 0 et 1. */
-  progress: number;
+  /** Entre 0 et 1, ou `null` si aucune habitude ni tâche n'est associée. */
+  progress: number | null;
   /** Habitudes et tâches associées à cet objectif. */
   habits: Habit[];
   tasks: Task[];
@@ -45,10 +45,14 @@ export function GoalCard({ goal, progress, habits, tasks, onEdit }: GoalCardProp
         </View>
       </View>
 
-      <View style={styles.progress}>
-        <ProgressBar ratio={progress} label={`Progression : ${goal.title}`} />
-        <Text style={[typography.detail, styles.percent]}>{formatPercent(progress)}</Text>
-      </View>
+      {progress === null ? (
+        <Text style={typography.detail}>{NO_PROGRESS_HINT}</Text>
+      ) : (
+        <View style={styles.progress}>
+          <ProgressBar ratio={progress} label={`Progression : ${goal.title}`} />
+          <Text style={[typography.detail, styles.percent]}>{formatGoalProgress(progress)}</Text>
+        </View>
+      )}
 
       <View style={styles.links}>
         <GoalLinkRow

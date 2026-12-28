@@ -11,8 +11,8 @@ import { GoalCard } from '@/components/goal-card';
 import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { SummitIllustration } from '@/components/summit-illustration';
-import { sampleGoalProgress } from '@/data/sample-data';
 import { fromDateKey } from '@/services/dates';
+import { computeGoalProgress } from '@/services/goal-progress';
 import { countCloseDeadlines, filterGoals, type GoalFilter } from '@/services/goals';
 import { useGrowthStore } from '@/store/growth-store';
 import { colors, spacing, typography } from '@/theme';
@@ -33,6 +33,7 @@ export function GoalsScreen() {
   const goals = useGrowthStore((state) => state.goals);
   const habits = useGrowthStore((state) => state.habits);
   const tasks = useGrowthStore((state) => state.tasks);
+  const completions = useGrowthStore((state) => state.completions);
   const today = fromDateKey(useGrowthStore((state) => state.today));
   const [filter, setFilter] = useState<GoalFilter>('active');
 
@@ -66,7 +67,7 @@ export function GoalsScreen() {
           <GoalCard
             key={goal.id}
             goal={goal}
-            progress={goal.isCompleted ? 1 : (sampleGoalProgress[goal.id] ?? 0)}
+            progress={computeGoalProgress(goal, habits, tasks, completions, today)}
             habits={habits.filter((habit) => habit.goalId === goal.id)}
             tasks={tasks.filter((task) => task.goalId === goal.id && !task.isDone)}
             onEdit={() =>

@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { Goal, GoalCategory, GoalDraft, IconName } from '@/models';
+import { toDateKey } from '@/services/dates';
 
 /** Une ligne de la table `goals`. SQLite n'a pas de booléen : il range 0 ou 1. */
 type GoalRow = {
@@ -10,6 +11,8 @@ type GoalRow = {
   icon: IconName;
   target_date: string;
   is_completed: 0 | 1;
+  /** Instant en heure universelle, par exemple « 2026-12-27T21:15:00.000Z ». */
+  created_at: string;
 };
 
 export async function findGoals(db: SQLiteDatabase): Promise<Goal[]> {
@@ -21,10 +24,14 @@ export async function findGoals(db: SQLiteDatabase): Promise<Goal[]> {
     icon: row.icon,
     targetDate: row.target_date,
     isCompleted: row.is_completed === 1,
+    createdOn: toDateKey(new Date(row.created_at)),
   }));
 }
 
-export async function insertGoal(db: SQLiteDatabase, goal: Goal): Promise<void> {
+export async function insertGoal(
+  db: SQLiteDatabase,
+  goal: Omit<Goal, 'createdOn'>,
+): Promise<void> {
   await db.runAsync(
     `INSERT INTO goals (id, title, category, icon, target_date, is_completed)
      VALUES (?, ?, ?, ?, ?, ?)`,

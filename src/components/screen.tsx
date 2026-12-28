@@ -6,14 +6,18 @@ import { colors, spacing } from '@/theme';
 
 type ScreenProps = {
   children: ReactNode;
+  /** Rapproche les blocs, pour un écran bien rempli. */
+  compact?: boolean;
 };
 
 /** Cadre commun d'un écran : zone sûre, défilement et marges. */
-export function Screen({ children }: ScreenProps) {
+export function Screen({ children, compact = false }: ScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       {/* "handled" : un toucher agit tout de suite, même si le clavier est ouvert. */}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[styles.content, compact && styles.compact]}
+        keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
     </SafeAreaView>
@@ -33,5 +37,8 @@ const styles = StyleSheet.create({
     paddingTop: 0,
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.xs,
+  },
+  compact: {
+    gap: spacing.sm,
   },
 });

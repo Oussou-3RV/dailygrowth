@@ -1,10 +1,7 @@
 import type { Goal, Habit, Task } from '@/models';
 import { addDays, toDateKey } from '@/services/dates';
 
-/**
- * DONNÉES D'EXEMPLE. Les objectifs, habitudes et tâches sont copiés dans la base au premier
- * lancement. La progression des objectifs sera calculée en phase 6.
- */
+/** DONNÉES D'EXEMPLE, copiées dans la base au premier lancement. */
 
 export const sampleUserName = 'Ousmane';
 
@@ -86,7 +83,7 @@ export const sampleTasks: Task[] = [
   },
 ];
 
-export const sampleGoals: Goal[] = [
+export const sampleGoals: Omit<Goal, 'createdOn'>[] = [
   {
     id: 'goal-1',
     title: 'Améliorer mon anglais',
@@ -112,10 +109,3 @@ export const sampleGoals: Goal[] = [
     isCompleted: false,
   },
 ];
-
-/** Entre 0 et 1, par objectif. Sera calculé à partir des données réelles en phase 6. */
-export const sampleGoalProgress: Record<string, number> = {
-  'goal-1': 0.6,
-  'goal-2': 0.35,
-  'goal-3': 0.2,
-};

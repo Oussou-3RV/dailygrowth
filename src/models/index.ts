@@ -64,10 +64,12 @@ export type Goal = {
   /** Échéance au format AAAA-MM-JJ. */
   targetDate: string;
   isCompleted: boolean;
+  /** Date de création au format AAAA-MM-JJ, donnée par la base. */
+  createdOn: string;
 };
 
 /** Ce que l'utilisateur saisit pour créer ou modifier un objectif. */
-export type GoalDraft = Omit<Goal, 'id'>;
+export type GoalDraft = Omit<Goal, 'id' | 'createdOn'>;
 
 /** Les 7 derniers jours, les 30 derniers jours ou les 3 derniers mois. */
 export type StatsPeriod = 'week' | 'month' | 'quarter';
