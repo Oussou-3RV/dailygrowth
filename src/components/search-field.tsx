@@ -42,11 +42,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    minHeight: 36,
+    minHeight: 34,
     paddingHorizontal: 12,
     borderWidth: 1,
     borderColor: colors.primary,
-    borderRadius: 18,
+    borderRadius: 17,
     backgroundColor: colors.surface,
   },
   input: {

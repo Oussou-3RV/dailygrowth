@@ -13,7 +13,7 @@ export function EmptyMessage({ message }: EmptyMessageProps) {
 
 const styles = StyleSheet.create({
   message: {
-    paddingVertical: spacing.xl,
+    paddingVertical: spacing.lg,
     textAlign: 'center',
     color: colors.textMuted,
   },

@@ -1,10 +1,10 @@
 import { BookOpen, CodeXml, Dumbbell, Flower2, Languages, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import type { HabitIconName } from '@/models';
+import type { IconName } from '@/models';
 import { colors } from '@/theme';
 
-const ICONS: Record<HabitIconName, LucideIcon> = {
+const ICONS: Record<IconName, LucideIcon> = {
   book: BookOpen,
   languages: Languages,
   code: CodeXml,
@@ -12,13 +12,13 @@ const ICONS: Record<HabitIconName, LucideIcon> = {
   flower: Flower2,
 };
 
-type HabitIconProps = {
-  name: HabitIconName;
+type ItemIconProps = {
+  name: IconName;
   /** Vert si l'habitude est faite, gris sinon. */
   active: boolean;
 };
 
-export function HabitIcon({ name, active }: HabitIconProps) {
+export function ItemIcon({ name, active }: ItemIconProps) {
   const Icon = ICONS[name];
   return (
     <View style={[styles.box, active && styles.active]}>

@@ -86,7 +86,7 @@ export function HabitsScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Rechercher une habitude"
-              hitSlop={4}
+              hitSlop={5}
               onPress={() => setIsSearching(true)}
               style={styles.searchButton}>
               <Search size={20} color={colors.text} />
@@ -154,8 +154,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   searchButton: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

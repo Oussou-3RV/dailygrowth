@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { BrandHeader } from '@/components/brand-header';
 import { Card } from '@/components/card';
+import { EmptyMessage } from '@/components/empty-message';
 import { HabitRow } from '@/components/habit-row';
 import { ProgressBar } from '@/components/progress-bar';
 import { ProgressRing } from '@/components/progress-ring';
@@ -13,7 +14,7 @@ import { TaskRow } from '@/components/task-row';
 import {
   sampleCompletedHabitIds,
   sampleFocusGoal,
-  sampleFocusGoalProgress,
+  sampleGoalProgress,
   sampleHabits,
   sampleTasks,
   sampleUserName,
@@ -21,6 +22,7 @@ import {
 import { computeDailyProgress, formatPercent } from '@/services/daily-progress';
 import { formatLongDate } from '@/services/dates';
 import { isDueOn } from '@/services/habits';
+import { isForToday } from '@/services/tasks';
 import { colors, spacing, typography } from '@/theme';
 
 export function HomeScreen() {
@@ -30,12 +32,14 @@ export function HomeScreen() {
 
   const today = new Date();
   const todayHabits = sampleHabits.filter((habit) => isDueOn(habit, today));
+  const todayTasks = tasks.filter((task) => isForToday(task, today));
+  const focusProgress = sampleGoalProgress[sampleFocusGoal.id] ?? 0;
 
   const progress = computeDailyProgress(
     todayHabits.filter((habit) => completedHabitIds.includes(habit.id)).length,
     todayHabits.length,
-    tasks.filter((task) => task.isDone).length,
-    tasks.length,
+    todayTasks.filter((task) => task.isDone).length,
+    todayTasks.length,
   );
 
   const toggleHabit = (habitId: string) => {
@@ -75,13 +79,15 @@ export function HomeScreen() {
             onToggle={() => toggleHabit(habit.id)}
           />
         ))}
+        {todayHabits.length === 0 && <EmptyMessage message="Aucune habitude prévue aujourd’hui." />}
       </View>
 
       <View style={styles.section}>
         <SectionHeader title="Tâches du jour" icon={ClipboardCheck} href="/tasks" />
-        {tasks.map((task) => (
+        {todayTasks.map((task) => (
           <TaskRow key={task.id} task={task} onToggle={() => toggleTask(task.id)} />
         ))}
+        {todayTasks.length === 0 && <EmptyMessage message="Aucune tâche pour aujourd’hui." />}
       </View>
 
       <Card style={styles.focus}>
@@ -92,11 +98,11 @@ export function HomeScreen() {
         <Text style={typography.section}>{sampleFocusGoal.title}</Text>
         <View style={styles.inline}>
           <ProgressBar
-            ratio={sampleFocusGoalProgress}
+            ratio={focusProgress}
             label={`Progression : ${sampleFocusGoal.title}`}
           />
           <Text style={[typography.bodyStrong, styles.green]}>
-            {formatPercent(sampleFocusGoalProgress)}
+            {formatPercent(focusProgress)}
           </Text>
         </View>
       </Card>

@@ -13,6 +13,8 @@ export const colors = {
   primarySoft: '#D5EDD5',
   /** Carte d'un élément terminé, cartes de résumé. */
   primaryFaint: '#E8F6E9',
+  /** Illustrations. */
+  accent: '#5EB44F',
   text: '#101512',
   textMuted: '#59635D',
   border: '#E3E8E4',

@@ -23,7 +23,7 @@ export function FilterChips<T extends string>({
             key={value}
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
-            hitSlop={{ top: 4, bottom: 4 }}
+            hitSlop={{ top: 5, bottom: 5 }}
             onPress={() => onSelect(value)}
             style={[styles.chip, isSelected && styles.selected]}>
             <Text
@@ -48,11 +48,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 36,
+    minHeight: 34,
     paddingHorizontal: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 18,
+    borderRadius: 17,
     backgroundColor: colors.surface,
   },
   selected: {

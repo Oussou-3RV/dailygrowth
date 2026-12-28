@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    minHeight: 46,
+    minHeight: 44,
     borderRadius: radius.md,
     backgroundColor: colors.primary,
   },

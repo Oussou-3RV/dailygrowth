@@ -1,7 +1,135 @@
-import { Target } from 'lucide-react-native';
+import { Calendar, Plus, Trophy } from 'lucide-react-native';
+import { useState } from 'react';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
-import { ScreenPlaceholder } from '@/components/screen-placeholder';
+import { BrandHeader } from '@/components/brand-header';
+import { Card } from '@/components/card';
+import { EmptyMessage } from '@/components/empty-message';
+import { FilterChips } from '@/components/filter-chips';
+import { GoalCard } from '@/components/goal-card';
+import { PrimaryButton } from '@/components/primary-button';
+import { Screen } from '@/components/screen';
+import { SummitIllustration } from '@/components/summit-illustration';
+import { sampleGoalProgress, sampleGoals, sampleHabits, sampleTasks } from '@/data/sample-data';
+import { countCloseDeadlines, filterGoals, type GoalFilter } from '@/services/goals';
+import { colors, spacing, typography } from '@/theme';
+
+const FILTERS: { value: GoalFilter; label: string }[] = [
+  { value: 'active', label: 'En cours' },
+  { value: 'completed', label: 'Terminés' },
+  { value: 'all', label: 'Tous' },
+];
+
+const EMPTY_MESSAGES: Record<GoalFilter, string> = {
+  active: 'Aucun objectif en cours. Et si tu en créais un ?',
+  completed: 'Tes objectifs atteints apparaîtront ici.',
+  all: 'Ajoute ton premier objectif pour commencer.',
+};
 
 export function GoalsScreen() {
-  return <ScreenPlaceholder title="Mes objectifs" description="Visualise ce que tu veux accomplir." icon={Target} />;
+  const [filter, setFilter] = useState<GoalFilter>('active');
+
+  const visibleGoals = filterGoals(sampleGoals, filter);
+  const activeCount = filterGoals(sampleGoals, 'active').length;
+  const closeDeadlines = countCloseDeadlines(sampleGoals, new Date());
+
+  const filterOptions = FILTERS.map(({ value, label }) => ({
+    value,
+    label: `${label} (${filterGoals(sampleGoals, value).length})`,
+  }));
+
+  return (
+    <Screen>
+      <BrandHeader title="Mes objectifs" tagline="Visualise ce que tu veux accomplir." />
+
+      <PrimaryButton
+        label="Nouvel objectif"
+        icon={Plus}
+        onPress={() => Alert.alert('Bientôt disponible', 'La création arrive en phase 4.')}
+      />
+
+      <View style={styles.filters}>
+        <FilterChips options={filterOptions} selected={filter} onSelect={setFilter} />
+      </View>
+
+      <View style={styles.list}>
+        {visibleGoals.map((goal) => (
+          <GoalCard
+            key={goal.id}
+            goal={goal}
+            progress={sampleGoalProgress[goal.id] ?? 0}
+            habits={sampleHabits.filter((habit) => habit.goalId === goal.id)}
+            tasks={sampleTasks.filter((task) => task.goalId === goal.id && !task.isDone)}
+          />
+        ))}
+        {visibleGoals.length === 0 && <EmptyMessage message={EMPTY_MESSAGES[filter]} />}
+      </View>
+
+      <Card style={styles.summary}>
+        <View style={styles.summit}>
+          <SummitIllustration width={106} />
+        </View>
+        <View style={styles.trophy}>
+          <Trophy size={24} color={colors.primaryDark} />
+        </View>
+        <View style={styles.divider} />
+        <View>
+          <Text style={typography.bodyStrong}>
+            {activeCount} {activeCount > 1 ? 'objectifs actifs' : 'objectif actif'}
+          </Text>
+          <View style={styles.deadline}>
+            <Calendar size={14} color={colors.primaryDark} />
+            <Text style={[typography.detail, styles.deadlineText]}>
+              {closeDeadlines} {closeDeadlines > 1 ? 'échéances proches' : 'échéance proche'}
+            </Text>
+          </View>
+        </View>
+      </Card>
+    </Screen>
+  );
 }
+
+const styles = StyleSheet.create({
+  filters: {
+    flexDirection: 'row',
+  },
+  list: {
+    gap: spacing.sm,
+  },
+  summary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+  },
+  summit: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    borderBottomRightRadius: 16,
+    overflow: 'hidden',
+  },
+  trophy: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    backgroundColor: colors.primarySoft,
+  },
+  divider: {
+    width: 1,
+    height: 36,
+    backgroundColor: colors.track,
+  },
+  deadline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  deadlineText: {
+    fontWeight: '600',
+    color: colors.primaryDark,
+  },
+});

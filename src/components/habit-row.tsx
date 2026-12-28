@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Badge, type BadgeProps } from '@/components/badge';
 import { CheckMark } from '@/components/check-mark';
 import { CheckableRow } from '@/components/checkable-row';
-import { HabitIcon } from '@/components/habit-icon';
+import { ItemIcon } from '@/components/item-icon';
 import type { Habit } from '@/models';
 import { colors, spacing, typography } from '@/theme';
 
@@ -23,7 +23,7 @@ export function HabitRow({ habit, completed, onToggle, badge }: HabitRowProps) {
       checked={completed}
       onToggle={onToggle}
       spacious={badge !== undefined}>
-      <HabitIcon name={habit.icon} active={completed} />
+      <ItemIcon name={habit.icon} active={completed} />
       <View style={styles.content}>
         <Text style={typography.bodyStrong}>{habit.name}</Text>
         <View style={styles.duration}>
