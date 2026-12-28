@@ -36,6 +36,15 @@ export type Task = {
 /** Ce que l'utilisateur saisit pour créer ou modifier une tâche. Le reste est géré par le store. */
 export type TaskDraft = Omit<Task, 'id' | 'isDone'>;
 
+/** Une habitude réalisée un jour donné. */
+export type HabitCompletion = {
+  habitId: string;
+  /** Date au format AAAA-MM-JJ. */
+  date: string;
+  /** Durée de l'habitude au moment où elle a été cochée. */
+  minutes: number;
+};
+
 export type GoalCategory =
   | 'Personnel'
   | 'Santé'

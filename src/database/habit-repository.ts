@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import type { Frequency, Habit, HabitDraft, IconName, WeekDay } from '@/models';
+import type { Frequency, Habit, HabitCompletion, HabitDraft, IconName, WeekDay } from '@/models';
 
 type HabitRow = {
   id: string;
@@ -77,12 +77,10 @@ export async function deleteHabit(db: SQLiteDatabase, id: string): Promise<void>
   await db.runAsync('DELETE FROM habits WHERE id = ?', [id]);
 }
 
-export async function findCompletedHabitIds(db: SQLiteDatabase, date: string): Promise<string[]> {
-  const rows = await db.getAllAsync<{ habit_id: string }>(
-    'SELECT habit_id FROM habit_completions WHERE date = ?',
-    [date],
+export async function findCompletions(db: SQLiteDatabase): Promise<HabitCompletion[]> {
+  return db.getAllAsync<HabitCompletion>(
+    'SELECT habit_id AS habitId, date, minutes FROM habit_completions ORDER BY date',
   );
-  return rows.map((row) => row.habit_id);
 }
 
 /** Retire la réalisation de ce jour si elle existe, l'ajoute sinon. */

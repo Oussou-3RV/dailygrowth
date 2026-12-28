@@ -6,13 +6,20 @@ import { colors, radius } from '@/theme';
 type CalendarPickerProps = {
   value: Date;
   minimumDate: Date;
+  maximumDate?: Date;
   onSelect: (date: Date) => void;
   /** Fermeture sans choisir de date (Android). */
   onDismiss: () => void;
 };
 
 /** Calendrier du téléphone : iOS l'affiche dans la page, Android l'ouvre dans une fenêtre. */
-export function CalendarPicker({ value, minimumDate, onSelect, onDismiss }: CalendarPickerProps) {
+export function CalendarPicker({
+  value,
+  minimumDate,
+  maximumDate,
+  onSelect,
+  onDismiss,
+}: CalendarPickerProps) {
   return (
     <View style={styles.calendar}>
       <DateTimePicker
@@ -23,6 +30,7 @@ export function CalendarPicker({ value, minimumDate, onSelect, onDismiss }: Cale
         accentColor={colors.primary}
         value={value}
         minimumDate={minimumDate}
+        maximumDate={maximumDate}
         style={styles.picker}
         onValueChange={(_event, date) => onSelect(date)}
         onDismiss={onDismiss}

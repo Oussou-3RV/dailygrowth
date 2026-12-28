@@ -6,7 +6,7 @@ import { createId, getDatabase } from '@/database/database';
 import * as goalRepository from '@/database/goal-repository';
 import * as habitRepository from '@/database/habit-repository';
 import * as taskRepository from '@/database/task-repository';
-import type { Goal, GoalDraft, Habit, HabitDraft, Task, TaskDraft } from '@/models';
+import type { Goal, GoalDraft, Habit, HabitCompletion, HabitDraft, Task, TaskDraft } from '@/models';
 import { toDateKey } from '@/services/dates';
 
 type GrowthData = {
@@ -15,8 +15,8 @@ type GrowthData = {
   habits: Habit[];
   goals: Goal[];
   tasks: Task[];
-  /** Habitudes complétées ce jour-là. */
-  completedHabitIds: string[];
+  /** Tout l'historique : au plus une réalisation par habitude et par jour. */
+  completions: HabitCompletion[];
 };
 
 /** Indique si l'enregistrement a réussi. En cas d'échec, l'utilisateur est déjà prévenu. */
@@ -25,7 +25,8 @@ type SaveResult = Promise<boolean>;
 type GrowthState = GrowthData & {
   /** Lit la base. Échoue si elle ne s'ouvre pas. */
   load: () => Promise<void>;
-  toggleHabit: (habitId: string) => SaveResult;
+  /** Coche ou décoche l'habitude à cette date (AAAA-MM-JJ), aujourd'hui ou avant. */
+  toggleHabit: (habitId: string, date: string) => SaveResult;
   addHabit: (draft: HabitDraft) => SaveResult;
   updateHabit: (habitId: string, draft: HabitDraft) => SaveResult;
   deleteHabit: (habitId: string) => SaveResult;
@@ -39,13 +40,12 @@ type GrowthState = GrowthData & {
 };
 
 async function readData(db: SQLiteDatabase): Promise<GrowthData> {
-  const today = toDateKey(new Date());
   return {
-    today,
+    today: toDateKey(new Date()),
     habits: await habitRepository.findHabits(db),
     goals: await goalRepository.findGoals(db),
     tasks: await taskRepository.findTasks(db),
-    completedHabitIds: await habitRepository.findCompletedHabitIds(db, today),
+    completions: await habitRepository.findCompletions(db),
   };
 }
 
@@ -83,12 +83,12 @@ export const useGrowthStore = create<GrowthState>()((set) => {
     habits: [],
     goals: [],
     tasks: [],
-    completedHabitIds: [],
+    completions: [],
 
     load: () => runInOrder(async () => set(await readData(await getDatabase()))),
 
-    toggleHabit: (habitId) =>
-      save((db) => habitRepository.toggleCompletion(db, habitId, toDateKey(new Date()))),
+    toggleHabit: (habitId, date) =>
+      save((db) => habitRepository.toggleCompletion(db, habitId, date)),
     addHabit: (draft) =>
       save(async (db) => habitRepository.insertHabit(db, { ...draft, id: await createId(db) })),
     updateHabit: (habitId, draft) =>

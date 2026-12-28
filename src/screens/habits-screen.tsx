@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Calendar, CalendarCheck, Flame, Plus, Search } from 'lucide-react-native';
+import { Calendar, CalendarCheck, Flame, History, Plus, Search } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -12,8 +12,10 @@ import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { SearchField } from '@/components/search-field';
 import { SummaryCard } from '@/components/summary-card';
+import { TextButton } from '@/components/text-button';
 import { sampleStreaks } from '@/data/sample-data';
 import type { Habit } from '@/models';
+import { formatCompletedCount, getCompletedHabitIds } from '@/services/completions';
 import { fromDateKey } from '@/services/dates';
 import { filterHabits, formatFrequency, type HabitFilter } from '@/services/habits';
 import { useGrowthStore } from '@/store/growth-store';
@@ -41,14 +43,21 @@ function getBadge(habit: Habit): BadgeProps {
 
 export function HabitsScreen() {
   const habits = useGrowthStore((state) => state.habits);
-  const completedHabitIds = useGrowthStore((state) => state.completedHabitIds);
-  const today = fromDateKey(useGrowthStore((state) => state.today));
+  const completions = useGrowthStore((state) => state.completions);
+  const todayKey = useGrowthStore((state) => state.today);
   const toggleHabit = useGrowthStore((state) => state.toggleHabit);
   const [filter, setFilter] = useState<HabitFilter>('all');
   const [search, setSearch] = useState('');
   const [isSearching, setIsSearching] = useState(false);
 
-  const visibleHabits = filterHabits(habits, completedHabitIds, filter, search, today);
+  const completedHabitIds = getCompletedHabitIds(completions, todayKey);
+  const visibleHabits = filterHabits(
+    habits,
+    completedHabitIds,
+    filter,
+    search,
+    fromDateKey(todayKey),
+  );
 
   const closeSearch = () => {
     setSearch('');
@@ -69,7 +78,7 @@ export function HabitsScreen() {
       <SummaryCard
         icon={CalendarCheck}
         title={`${habits.length} habitudes actives`}
-        detail={`${completedHabitIds.length} ${completedHabitIds.length > 1 ? 'complétées' : 'complétée'} aujourd’hui`}
+        detail={`${formatCompletedCount(completedHabitIds.length)} aujourd’hui`}
       />
 
       <View style={styles.filters}>
@@ -107,7 +116,7 @@ export function HabitsScreen() {
             key={habit.id}
             habit={habit}
             completed={completedHabitIds.includes(habit.id)}
-            onToggle={() => toggleHabit(habit.id)}
+            onToggle={() => toggleHabit(habit.id, todayKey)}
             badge={getBadge(habit)}
             onEdit={() =>
               router.push({ pathname: '/edit-habit/[habitId]', params: { habitId: habit.id } })
@@ -120,6 +129,14 @@ export function HabitsScreen() {
           />
         )}
       </View>
+
+      {habits.length > 0 && (
+        <TextButton
+          label="Corriger un jour passé"
+          icon={History}
+          onPress={() => router.push('/past-day')}
+        />
+      )}
     </Screen>
   );
 }

@@ -11,6 +11,7 @@ import { Screen } from '@/components/screen';
 import { SectionHeader } from '@/components/section-header';
 import { TaskRow } from '@/components/task-row';
 import { sampleGoalProgress, sampleUserName } from '@/data/sample-data';
+import { getCompletedHabitIds } from '@/services/completions';
 import { computeDailyProgress, formatPercent } from '@/services/daily-progress';
 import { formatLongDate, fromDateKey } from '@/services/dates';
 import { isDueOn } from '@/services/habits';
@@ -22,11 +23,13 @@ export function HomeScreen() {
   const habits = useGrowthStore((state) => state.habits);
   const goals = useGrowthStore((state) => state.goals);
   const tasks = useGrowthStore((state) => state.tasks);
-  const completedHabitIds = useGrowthStore((state) => state.completedHabitIds);
-  const today = fromDateKey(useGrowthStore((state) => state.today));
+  const completions = useGrowthStore((state) => state.completions);
+  const todayKey = useGrowthStore((state) => state.today);
   const toggleHabit = useGrowthStore((state) => state.toggleHabit);
   const toggleTask = useGrowthStore((state) => state.toggleTask);
 
+  const today = fromDateKey(todayKey);
+  const completedHabitIds = getCompletedHabitIds(completions, todayKey);
   const todayHabits = habits.filter((habit) => isDueOn(habit, today));
   const todayTasks = tasks.filter((task) => isForToday(task, today));
   // Le premier objectif en cours. Il n'y en a pas forcément.
@@ -62,7 +65,7 @@ export function HomeScreen() {
             key={habit.id}
             habit={habit}
             completed={completedHabitIds.includes(habit.id)}
-            onToggle={() => toggleHabit(habit.id)}
+            onToggle={() => toggleHabit(habit.id, todayKey)}
           />
         ))}
         {todayHabits.length === 0 && <EmptyMessage message="Aucune habitude prévue aujourd’hui." />}

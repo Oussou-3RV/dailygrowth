@@ -7,23 +7,30 @@ import { colors, spacing, typography } from '@/theme';
 type FormScreenProps = {
   title: string;
   onCancel: () => void;
+  /** « Fermer » quand chaque changement est déjà enregistré. */
+  closeLabel?: 'Annuler' | 'Fermer';
   children: ReactNode;
 };
 
-/** Cadre commun des formulaires, présentés par-dessus les onglets. */
-export function FormScreen({ title, onCancel, children }: FormScreenProps) {
+/** Cadre commun des écrans présentés par-dessus les onglets. */
+export function FormScreen({
+  title,
+  onCancel,
+  closeLabel = 'Annuler',
+  children,
+}: FormScreenProps) {
   const { bottom } = useSafeAreaInsets();
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
         <Pressable accessibilityRole="button" hitSlop={12} onPress={onCancel} style={styles.side}>
-          <Text style={[typography.body, styles.cancel]}>Annuler</Text>
+          <Text style={[typography.body, styles.cancel]}>{closeLabel}</Text>
         </Pressable>
         <Text style={[typography.section, styles.title]} accessibilityRole="header">
           {title}
         </Text>
-        {/* Même largeur que « Annuler », pour que le titre reste centré. */}
+        {/* Même largeur que le bouton de gauche, pour que le titre reste centré. */}
         <View style={styles.side} />
       </View>
       <ScrollView
