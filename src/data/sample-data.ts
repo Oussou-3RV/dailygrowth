@@ -10,7 +10,7 @@ import {
 
 /**
  * DONNÉES D'EXEMPLE. Les objectifs, habitudes et tâches sont copiés dans la base au premier
- * lancement. Les séries, progressions et statistiques seront calculées en phase 6.
+ * lancement. Les progressions et statistiques seront calculées en phase 6.
  */
 
 export const sampleUserName = 'Ousmane';
@@ -45,9 +45,6 @@ export const sampleHabits: Habit[] = [
 ];
 
 export const sampleCompletedHabitIds: string[] = ['habit-1', 'habit-2', 'habit-4'];
-
-/** Jours consécutifs par habitude. Seront calculés depuis l'historique en phase 6. */
-export const sampleStreaks: Record<string, number> = { 'habit-1': 7 };
 
 const today = new Date();
 

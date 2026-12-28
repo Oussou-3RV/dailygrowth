@@ -22,9 +22,10 @@ import { SegmentedControl } from '@/components/segmented-control';
 import { StatTile } from '@/components/stat-tile';
 import { TimeDonut } from '@/components/time-donut';
 import { TrendIllustration } from '@/components/trend-illustration';
-import { sampleStats, sampleStreaks } from '@/data/sample-data';
+import { sampleStats } from '@/data/sample-data';
 import type { StatsPeriod } from '@/models';
 import { formatPercent } from '@/services/daily-progress';
+import { fromDateKey } from '@/services/dates';
 import {
   averageCompletion,
   computeTimeShares,
@@ -34,6 +35,7 @@ import {
   totalMinutes,
   type TrendDirection,
 } from '@/services/stats';
+import { computeStreak, findLongestStreak, formatStreak } from '@/services/streaks';
 import { useGrowthStore } from '@/store/growth-store';
 import { colors, spacing, typography } from '@/theme';
 
@@ -51,6 +53,8 @@ const TREND_ICONS: Record<TrendDirection, LucideIcon> = {
 
 export function StatsScreen() {
   const habits = useGrowthStore((state) => state.habits);
+  const completions = useGrowthStore((state) => state.completions);
+  const today = fromDateKey(useGrowthStore((state) => state.today));
   const [period, setPeriod] = useState<StatsPeriod>('week');
 
   const stats = sampleStats[period];
@@ -59,7 +63,9 @@ export function StatsScreen() {
   const trend = getTrend(completion, stats.previousCompletion);
   const TrendIcon = TREND_ICONS[trend];
   // La série en cours ne dépend pas de la période choisie.
-  const streak = Math.max(0, ...Object.values(sampleStreaks));
+  const streak = findLongestStreak(
+    habits.map((habit) => computeStreak(habit, completions, today)),
+  );
 
   const timeShares = computeTimeShares(stats.time).map((share, index) => ({
     ...share,
@@ -77,11 +83,7 @@ export function StatsScreen() {
       <View style={styles.tiles}>
         <StatTile icon={Target} value={formatPercent(completion)} label="réussite" />
         <StatTile icon={Clock} value={total} label="investies" />
-        <StatTile
-          icon={Flame}
-          value={`${streak} ${streak > 1 ? 'jours' : 'jour'}`}
-          label="de série"
-        />
+        <StatTile icon={Flame} value={formatStreak(streak)} label="de série" />
       </View>
 
       <Card style={styles.panel}>

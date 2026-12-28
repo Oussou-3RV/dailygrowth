@@ -13,11 +13,11 @@ import { Screen } from '@/components/screen';
 import { SearchField } from '@/components/search-field';
 import { SummaryCard } from '@/components/summary-card';
 import { TextButton } from '@/components/text-button';
-import { sampleStreaks } from '@/data/sample-data';
 import type { Habit } from '@/models';
 import { formatCompletedCount, getCompletedHabitIds } from '@/services/completions';
 import { fromDateKey } from '@/services/dates';
 import { filterHabits, formatFrequency, type HabitFilter } from '@/services/habits';
+import { computeStreak, formatStreak, type Streak } from '@/services/streaks';
 import { useGrowthStore } from '@/store/growth-store';
 import { colors, spacing } from '@/theme';
 
@@ -34,10 +34,9 @@ const EMPTY_MESSAGES: Record<HabitFilter, string> = {
 };
 
 /** Une série en cours est plus motivante que la fréquence : elle passe en premier. */
-function getBadge(habit: Habit): BadgeProps {
-  const streak = sampleStreaks[habit.id] ?? 0;
-  return streak > 1
-    ? { icon: Flame, label: `${streak} jours de suite` }
+function getBadge(habit: Habit, streak: Streak): BadgeProps {
+  return streak.count > 1
+    ? { icon: Flame, label: `${formatStreak(streak)} de suite` }
     : { icon: Calendar, label: formatFrequency(habit.frequency) };
 }
 
@@ -51,13 +50,8 @@ export function HabitsScreen() {
   const [isSearching, setIsSearching] = useState(false);
 
   const completedHabitIds = getCompletedHabitIds(completions, todayKey);
-  const visibleHabits = filterHabits(
-    habits,
-    completedHabitIds,
-    filter,
-    search,
-    fromDateKey(todayKey),
-  );
+  const today = fromDateKey(todayKey);
+  const visibleHabits = filterHabits(habits, completedHabitIds, filter, search, today);
 
   const closeSearch = () => {
     setSearch('');
@@ -117,7 +111,7 @@ export function HabitsScreen() {
             habit={habit}
             completed={completedHabitIds.includes(habit.id)}
             onToggle={() => toggleHabit(habit.id, todayKey)}
-            badge={getBadge(habit)}
+            badge={getBadge(habit, computeStreak(habit, completions, today))}
             onEdit={() =>
               router.push({ pathname: '/edit-habit/[habitId]', params: { habitId: habit.id } })
             }
