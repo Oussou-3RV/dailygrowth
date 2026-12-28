@@ -1,13 +1,24 @@
-/** Couleurs, espacements et arrondis partagés par toute l'application. */
+import { StyleSheet } from 'react-native';
+
+/** Couleurs, espacements, arrondis et textes partagés par toute l'application. */
 
 export const colors = {
-  background: '#FAFBFA',
+  background: '#F9F9F9',
   surface: '#FFFFFF',
-  primary: '#1F7A1F',
-  primarySoft: '#D8F0D8',
+  /** Boutons, cases cochées, barres de progression. */
+  primary: '#2B7D28',
+  /** Petits textes et icônes verts : plus foncé pour rester lisible. */
+  primaryDark: '#1B6B1D',
+  /** Onglet actif, fond des icônes. */
+  primarySoft: '#D5EDD5',
+  /** Carte d'un élément terminé, cartes de résumé. */
+  primaryFaint: '#E8F6E9',
   text: '#101512',
   textMuted: '#59635D',
   border: '#E3E8E4',
+  checkboxBorder: '#7C8580',
+  neutralSoft: '#EBEDEC',
+  track: '#C9D8D0',
 } as const;
 
 export const spacing = {
@@ -19,6 +30,15 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  md: 14,
-  lg: 20,
+  sm: 8,
+  md: 12,
+  lg: 18,
 } as const;
+
+export const typography = StyleSheet.create({
+  title: { fontSize: 24, lineHeight: 30, fontWeight: '700', color: colors.text },
+  section: { fontSize: 17, lineHeight: 22, fontWeight: '700', color: colors.text },
+  bodyStrong: { fontSize: 15, lineHeight: 20, fontWeight: '600', color: colors.text },
+  body: { fontSize: 15, lineHeight: 20, color: colors.text },
+  detail: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
+});

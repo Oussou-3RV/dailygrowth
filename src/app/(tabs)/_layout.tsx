@@ -18,7 +18,7 @@ type TabConfig = {
   icon: LucideIcon;
 };
 
-const TAB_BAR_HEIGHT = 64;
+const TAB_BAR_HEIGHT = 56;
 
 const TABS: TabConfig[] = [
   { name: 'index', title: 'Accueil', icon: House },
@@ -36,7 +36,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.primaryDark,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarActiveBackgroundColor: colors.primarySoft,
         tabBarStyle: {
@@ -51,7 +51,8 @@ export default function TabsLayout() {
           borderRadius: radius.md,
           overflow: 'hidden',
         },
-        tabBarLabelStyle: { fontSize: 11, lineHeight: 16, fontWeight: '600' },
+        tabBarIconStyle: { height: 24 },
+        tabBarLabelStyle: { marginBottom: 3, fontSize: 11, lineHeight: 14, fontWeight: '600' },
       }}>
       {TABS.map(({ name, title, icon: Icon }) => (
         <Tabs.Screen
@@ -59,7 +60,7 @@ export default function TabsLayout() {
           name={name}
           options={{
             title,
-            tabBarIcon: ({ color, size }) => <Icon color={color} size={size} />,
+            tabBarIcon: ({ color }) => <Icon color={color} size={20} />,
           }}
         />
       ))}
