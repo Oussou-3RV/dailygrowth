@@ -8,9 +8,10 @@ import { useGrowthStore } from '@/store/growth-store';
 export function NewGoalScreen() {
   const addGoal = useGrowthStore((state) => state.addGoal);
 
-  const save = (draft: GoalDraft) => {
-    addGoal(draft);
-    router.back();
+  const save = async (draft: GoalDraft) => {
+    const isSaved = await addGoal(draft);
+    if (isSaved) router.back();
+    return isSaved;
   };
 
   return (

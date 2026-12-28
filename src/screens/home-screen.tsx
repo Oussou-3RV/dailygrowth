@@ -12,7 +12,7 @@ import { SectionHeader } from '@/components/section-header';
 import { TaskRow } from '@/components/task-row';
 import { sampleGoalProgress, sampleUserName } from '@/data/sample-data';
 import { computeDailyProgress, formatPercent } from '@/services/daily-progress';
-import { formatLongDate } from '@/services/dates';
+import { formatLongDate, fromDateKey } from '@/services/dates';
 import { isDueOn } from '@/services/habits';
 import { isForToday } from '@/services/tasks';
 import { useGrowthStore } from '@/store/growth-store';
@@ -23,10 +23,10 @@ export function HomeScreen() {
   const goals = useGrowthStore((state) => state.goals);
   const tasks = useGrowthStore((state) => state.tasks);
   const completedHabitIds = useGrowthStore((state) => state.completedHabitIds);
+  const today = fromDateKey(useGrowthStore((state) => state.today));
   const toggleHabit = useGrowthStore((state) => state.toggleHabit);
   const toggleTask = useGrowthStore((state) => state.toggleTask);
 
-  const today = new Date();
   const todayHabits = habits.filter((habit) => isDueOn(habit, today));
   const todayTasks = tasks.filter((task) => isForToday(task, today));
   // Le premier objectif en cours. Il n'y en a pas forcément.

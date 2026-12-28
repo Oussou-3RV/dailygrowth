@@ -12,6 +12,7 @@ import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { SummitIllustration } from '@/components/summit-illustration';
 import { sampleGoalProgress } from '@/data/sample-data';
+import { fromDateKey } from '@/services/dates';
 import { countCloseDeadlines, filterGoals, type GoalFilter } from '@/services/goals';
 import { useGrowthStore } from '@/store/growth-store';
 import { colors, spacing, typography } from '@/theme';
@@ -32,11 +33,12 @@ export function GoalsScreen() {
   const goals = useGrowthStore((state) => state.goals);
   const habits = useGrowthStore((state) => state.habits);
   const tasks = useGrowthStore((state) => state.tasks);
+  const today = fromDateKey(useGrowthStore((state) => state.today));
   const [filter, setFilter] = useState<GoalFilter>('active');
 
   const visibleGoals = filterGoals(goals, filter);
   const activeCount = filterGoals(goals, 'active').length;
-  const closeDeadlines = countCloseDeadlines(goals, new Date());
+  const closeDeadlines = countCloseDeadlines(goals, today);
 
   const filterOptions = FILTERS.map(({ value, label }) => ({
     value,

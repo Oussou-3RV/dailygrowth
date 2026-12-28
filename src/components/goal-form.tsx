@@ -28,7 +28,8 @@ type GoalFormProps = {
   /** Objectif à modifier. Absent pour une création. */
   initialDraft?: GoalDraft;
   submitLabel: string;
-  onSubmit: (draft: GoalDraft) => void;
+  /** Indique si l'enregistrement a réussi. Sinon, le formulaire reste utilisable. */
+  onSubmit: (draft: GoalDraft) => Promise<boolean>;
 };
 
 /** Champs d'un objectif, communs à la création et à la modification. */
@@ -52,14 +53,14 @@ export function GoalForm({ initialDraft, submitLabel, onSubmit }: GoalFormProps)
     setCategory(selected);
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (isTitleMissing) {
       setShowErrors(true);
       return;
     }
     if (isSubmitted.current) return;
     isSubmitted.current = true;
-    onSubmit({ title: title.trim(), category, icon, targetDate, isCompleted });
+    isSubmitted.current = await onSubmit({ title: title.trim(), category, icon, targetDate, isCompleted });
   };
 
   return (

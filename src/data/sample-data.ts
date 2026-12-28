@@ -9,8 +9,8 @@ import {
 } from '@/services/dates';
 
 /**
- * DONNÉES D'EXEMPLE pour construire les écrans (phase 3).
- * Elles seront remplacées par les vraies données en phases 4 et 5.
+ * DONNÉES D'EXEMPLE. Les objectifs, habitudes et tâches sont copiés dans la base au premier
+ * lancement. Les séries, progressions et statistiques seront calculées en phase 6.
  */
 
 export const sampleUserName = 'Ousmane';

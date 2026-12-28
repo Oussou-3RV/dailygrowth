@@ -16,7 +16,8 @@ type TaskFormProps = {
   /** Valeurs de départ. Vide pour une création. */
   initialDraft?: TaskDraft;
   submitLabel: string;
-  onSubmit: (draft: TaskDraft) => void;
+  /** Indique si l'enregistrement a réussi. Sinon, le formulaire reste utilisable. */
+  onSubmit: (draft: TaskDraft) => Promise<boolean>;
 };
 
 /** Champs d'une tâche, communs à la création et à la modification. */
@@ -31,14 +32,14 @@ export function TaskForm({ initialDraft = EMPTY_DRAFT, submitLabel, onSubmit }: 
   const isTitleMissing = title.trim() === '';
   const titleError = showErrors && isTitleMissing ? 'Donne un titre à ta tâche.' : undefined;
 
-  const submit = () => {
+  const submit = async () => {
     if (isTitleMissing) {
       setShowErrors(true);
       return;
     }
     if (isSubmitted.current) return;
     isSubmitted.current = true;
-    onSubmit({ title: title.trim(), dueDate, goalId });
+    isSubmitted.current = await onSubmit({ title: title.trim(), dueDate, goalId });
   };
 
   return (

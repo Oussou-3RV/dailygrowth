@@ -21,14 +21,14 @@ export function EditTaskScreen({ taskId }: EditTaskScreenProps) {
     useGrowthStore.getState().tasks.find((item) => item.id === taskId),
   );
 
-  const save = (draft: TaskDraft) => {
-    updateTask(taskId, draft);
-    router.back();
+  const save = async (draft: TaskDraft) => {
+    const isSaved = await updateTask(taskId, draft);
+    if (isSaved) router.back();
+    return isSaved;
   };
 
-  const remove = () => {
-    deleteTask(taskId);
-    router.back();
+  const remove = async () => {
+    if (await deleteTask(taskId)) router.back();
   };
 
   return (

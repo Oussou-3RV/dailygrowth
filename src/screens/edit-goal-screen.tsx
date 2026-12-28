@@ -21,14 +21,14 @@ export function EditGoalScreen({ goalId }: EditGoalScreenProps) {
     useGrowthStore.getState().goals.find((item) => item.id === goalId),
   );
 
-  const save = (draft: GoalDraft) => {
-    updateGoal(goalId, draft);
-    router.back();
+  const save = async (draft: GoalDraft) => {
+    const isSaved = await updateGoal(goalId, draft);
+    if (isSaved) router.back();
+    return isSaved;
   };
 
-  const remove = () => {
-    deleteGoal(goalId);
-    router.back();
+  const remove = async () => {
+    if (await deleteGoal(goalId)) router.back();
   };
 
   return (

@@ -8,9 +8,10 @@ import { useGrowthStore } from '@/store/growth-store';
 export function NewHabitScreen() {
   const addHabit = useGrowthStore((state) => state.addHabit);
 
-  const save = (draft: HabitDraft) => {
-    addHabit(draft);
-    router.back();
+  const save = async (draft: HabitDraft) => {
+    const isSaved = await addHabit(draft);
+    if (isSaved) router.back();
+    return isSaved;
   };
 
   return (

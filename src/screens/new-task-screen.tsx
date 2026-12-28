@@ -8,9 +8,10 @@ import { useGrowthStore } from '@/store/growth-store';
 export function NewTaskScreen() {
   const addTask = useGrowthStore((state) => state.addTask);
 
-  const save = (draft: TaskDraft) => {
-    addTask(draft);
-    router.back();
+  const save = async (draft: TaskDraft) => {
+    const isSaved = await addTask(draft);
+    if (isSaved) router.back();
+    return isSaved;
   };
 
   return (

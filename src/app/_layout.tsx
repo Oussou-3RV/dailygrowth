@@ -2,34 +2,45 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 
-import { getDatabase } from '@/database/database';
 import { DatabaseErrorScreen } from '@/screens/database-error-screen';
+import { useGrowthStore } from '@/store/growth-store';
 
-type DatabaseStatus = 'opening' | 'ready' | 'failed';
+type DataStatus = 'loading' | 'ready' | 'failed';
 
-// L'écran de démarrage reste visible jusqu'à l'ouverture de la base.
+// L'écran de démarrage reste visible jusqu'à la lecture des données.
 SplashScreen.preventAutoHideAsync();
 
 /** Racine de la navigation. Les formulaires s'empilent au-dessus des onglets. */
 export default function RootLayout() {
-  const [status, setStatus] = useState<DatabaseStatus>('opening');
+  const load = useGrowthStore((state) => state.load);
+  const [status, setStatus] = useState<DataStatus>('loading');
 
   useEffect(() => {
-    if (status !== 'opening') {
+    if (status !== 'loading') {
       SplashScreen.hide();
       return;
     }
-    getDatabase()
+    load()
       .then(() => setStatus('ready'))
       .catch((error: unknown) => {
-        console.error('Ouverture de la base impossible', error);
+        console.error('Lecture des données impossible', error);
         setStatus('failed');
       });
-  }, [status]);
+  }, [status, load]);
 
-  if (status === 'opening') return null;
-  if (status === 'failed') return <DatabaseErrorScreen onRetry={() => setStatus('opening')} />;
+  useEffect(() => {
+    // De retour dans l'application, le jour a pu changer : les habitudes repartent à zéro.
+    const subscription = AppState.addEventListener('change', (appState) => {
+      if (appState !== 'active') return;
+      load().catch((error: unknown) => console.error('Actualisation impossible', error));
+    });
+    return () => subscription.remove();
+  }, [load]);
+
+  if (status === 'loading') return null;
+  if (status === 'failed') return <DatabaseErrorScreen onRetry={() => setStatus('loading')} />;
 
   return (
     <>

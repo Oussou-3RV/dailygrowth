@@ -21,14 +21,14 @@ export function EditHabitScreen({ habitId }: EditHabitScreenProps) {
     useGrowthStore.getState().habits.find((item) => item.id === habitId),
   );
 
-  const save = (draft: HabitDraft) => {
-    updateHabit(habitId, draft);
-    router.back();
+  const save = async (draft: HabitDraft) => {
+    const isSaved = await updateHabit(habitId, draft);
+    if (isSaved) router.back();
+    return isSaved;
   };
 
-  const remove = () => {
-    deleteHabit(habitId);
-    router.back();
+  const remove = async () => {
+    if (await deleteHabit(habitId)) router.back();
   };
 
   return (

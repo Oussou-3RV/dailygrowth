@@ -1,105 +1,111 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+import { Alert } from 'react-native';
 import { create } from 'zustand';
 
-import { sampleCompletedHabitIds, sampleGoals, sampleHabits, sampleTasks } from '@/data/sample-data';
+import { createId, getDatabase } from '@/database/database';
+import * as goalRepository from '@/database/goal-repository';
+import * as habitRepository from '@/database/habit-repository';
+import * as taskRepository from '@/database/task-repository';
 import type { Goal, GoalDraft, Habit, HabitDraft, Task, TaskDraft } from '@/models';
+import { toDateKey } from '@/services/dates';
 
-type GrowthState = {
+type GrowthData = {
+  /** Jour affiché, au format AAAA-MM-JJ. Il est relu au retour dans l'application. */
+  today: string;
   habits: Habit[];
   goals: Goal[];
   tasks: Task[];
-  /** Habitudes complétées aujourd'hui. L'historique par date arrive en phase 5. */
+  /** Habitudes complétées ce jour-là. */
   completedHabitIds: string[];
-  toggleHabit: (habitId: string) => void;
-  addHabit: (draft: HabitDraft) => void;
-  updateHabit: (habitId: string, draft: HabitDraft) => void;
-  deleteHabit: (habitId: string) => void;
-  addGoal: (draft: GoalDraft) => void;
-  updateGoal: (goalId: string, draft: GoalDraft) => void;
-  deleteGoal: (goalId: string) => void;
-  toggleTask: (taskId: string) => void;
-  addTask: (draft: TaskDraft) => void;
-  updateTask: (taskId: string, draft: TaskDraft) => void;
-  deleteTask: (taskId: string) => void;
 };
 
+/** Indique si l'enregistrement a réussi. En cas d'échec, l'utilisateur est déjà prévenu. */
+type SaveResult = Promise<boolean>;
+
+type GrowthState = GrowthData & {
+  /** Lit la base. Échoue si elle ne s'ouvre pas. */
+  load: () => Promise<void>;
+  toggleHabit: (habitId: string) => SaveResult;
+  addHabit: (draft: HabitDraft) => SaveResult;
+  updateHabit: (habitId: string, draft: HabitDraft) => SaveResult;
+  deleteHabit: (habitId: string) => SaveResult;
+  addGoal: (draft: GoalDraft) => SaveResult;
+  updateGoal: (goalId: string, draft: GoalDraft) => SaveResult;
+  deleteGoal: (goalId: string) => SaveResult;
+  toggleTask: (taskId: string) => SaveResult;
+  addTask: (draft: TaskDraft) => SaveResult;
+  updateTask: (taskId: string, draft: TaskDraft) => SaveResult;
+  deleteTask: (taskId: string) => SaveResult;
+};
+
+async function readData(db: SQLiteDatabase): Promise<GrowthData> {
+  const today = toDateKey(new Date());
+  return {
+    today,
+    habits: await habitRepository.findHabits(db),
+    goals: await goalRepository.findGoals(db),
+    tasks: await taskRepository.findTasks(db),
+    completedHabitIds: await habitRepository.findCompletedHabitIds(db, today),
+  };
+}
+
+let lastJob: Promise<unknown> = Promise.resolve();
+
+/** Une opération à la fois : deux appuis rapides ne se mélangent pas dans une transaction. */
+function runInOrder<T>(job: () => Promise<T>): Promise<T> {
+  const result = lastJob.then(job);
+  lastJob = result.catch(() => undefined);
+  return result;
+}
+
 /**
- * Données partagées par tous les écrans. Elles vivent en mémoire et reviennent
- * aux exemples à chaque redémarrage, jusqu'à l'arrivée de SQLite en phase 5.
+ * Copie en mémoire de la base, partagée par tous les écrans. Chaque action écrit dans
+ * SQLite puis relit : la base reste la seule référence.
  */
-export const useGrowthStore = create<GrowthState>()((set) => ({
-  habits: sampleHabits,
-  goals: sampleGoals,
-  tasks: sampleTasks,
-  completedHabitIds: sampleCompletedHabitIds,
+export const useGrowthStore = create<GrowthState>()((set) => {
+  const save = async (write: (db: SQLiteDatabase) => Promise<void>): SaveResult => {
+    try {
+      await runInOrder(async () => {
+        const db = await getDatabase();
+        await db.withTransactionAsync(() => write(db));
+        set(await readData(db));
+      });
+      return true;
+    } catch (error) {
+      console.error('Enregistrement impossible', error);
+      Alert.alert('Enregistrement impossible', 'Ta modification n’a pas été enregistrée. Réessaie.');
+      return false;
+    }
+  };
 
-  toggleHabit: (habitId) =>
-    set(({ completedHabitIds }) => ({
-      completedHabitIds: completedHabitIds.includes(habitId)
-        ? completedHabitIds.filter((id) => id !== habitId)
-        : [...completedHabitIds, habitId],
-    })),
+  return {
+    today: toDateKey(new Date()),
+    habits: [],
+    goals: [],
+    tasks: [],
+    completedHabitIds: [],
 
-  addHabit: (draft) =>
-    set(({ habits }) => ({
-      // Identifiant provisoire : SQLite le fournira en phase 5.
-      habits: [...habits, { ...draft, id: `habit-${Date.now()}` }],
-    })),
+    load: () => runInOrder(async () => set(await readData(await getDatabase()))),
 
-  updateHabit: (habitId, { name, icon, durationMinutes, frequency, goalId }) =>
-    set(({ habits }) => ({
-      habits: habits.map((habit) =>
-        habit.id === habitId
-          ? { ...habit, name, icon, durationMinutes, frequency, goalId }
-          : habit,
+    toggleHabit: (habitId) =>
+      save((db) => habitRepository.toggleCompletion(db, habitId, toDateKey(new Date()))),
+    addHabit: (draft) =>
+      save(async (db) => habitRepository.insertHabit(db, { ...draft, id: await createId(db) })),
+    updateHabit: (habitId, draft) =>
+      save((db) => habitRepository.updateHabit(db, habitId, draft)),
+    deleteHabit: (habitId) => save((db) => habitRepository.deleteHabit(db, habitId)),
+
+    addGoal: (draft) =>
+      save(async (db) => goalRepository.insertGoal(db, { ...draft, id: await createId(db) })),
+    updateGoal: (goalId, draft) => save((db) => goalRepository.updateGoal(db, goalId, draft)),
+    deleteGoal: (goalId) => save((db) => goalRepository.deleteGoal(db, goalId)),
+
+    toggleTask: (taskId) => save((db) => taskRepository.toggleTask(db, taskId)),
+    addTask: (draft) =>
+      save(async (db) =>
+        taskRepository.insertTask(db, { ...draft, id: await createId(db), isDone: false }),
       ),
-    })),
-
-  deleteHabit: (habitId) =>
-    set(({ habits, completedHabitIds }) => ({
-      habits: habits.filter((habit) => habit.id !== habitId),
-      // Sans cela, l'habitude supprimée compterait encore parmi les complétées.
-      completedHabitIds: completedHabitIds.filter((id) => id !== habitId),
-    })),
-
-  addGoal: (draft) =>
-    set(({ goals }) => ({
-      // Identifiant provisoire : SQLite le fournira en phase 5.
-      goals: [...goals, { ...draft, id: `goal-${Date.now()}` }],
-    })),
-
-  updateGoal: (goalId, { title, category, icon, targetDate, isCompleted }) =>
-    set(({ goals }) => ({
-      goals: goals.map((goal) =>
-        goal.id === goalId ? { ...goal, title, category, icon, targetDate, isCompleted } : goal,
-      ),
-    })),
-
-  deleteGoal: (goalId) =>
-    set(({ goals, habits, tasks }) => ({
-      goals: goals.filter((goal) => goal.id !== goalId),
-      // Les habitudes et les tâches restent, mais deviennent indépendantes.
-      habits: habits.map((habit) => (habit.goalId === goalId ? { ...habit, goalId: null } : habit)),
-      tasks: tasks.map((task) => (task.goalId === goalId ? { ...task, goalId: null } : task)),
-    })),
-
-  toggleTask: (taskId) =>
-    set(({ tasks }) => ({
-      tasks: tasks.map((task) => (task.id === taskId ? { ...task, isDone: !task.isDone } : task)),
-    })),
-
-  addTask: (draft) =>
-    set(({ tasks }) => ({
-      // Identifiant provisoire : SQLite le fournira en phase 5.
-      tasks: [...tasks, { ...draft, id: `task-${Date.now()}`, isDone: false }],
-    })),
-
-  updateTask: (taskId, { title, dueDate, goalId }) =>
-    set(({ tasks }) => ({
-      tasks: tasks.map((task) =>
-        task.id === taskId ? { ...task, title, dueDate, goalId } : task,
-      ),
-    })),
-
-  deleteTask: (taskId) =>
-    set(({ tasks }) => ({ tasks: tasks.filter((task) => task.id !== taskId) })),
-}));
+    updateTask: (taskId, draft) => save((db) => taskRepository.updateTask(db, taskId, draft)),
+    deleteTask: (taskId) => save((db) => taskRepository.deleteTask(db, taskId)),
+  };
+});

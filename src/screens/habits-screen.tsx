@@ -14,6 +14,7 @@ import { SearchField } from '@/components/search-field';
 import { SummaryCard } from '@/components/summary-card';
 import { sampleStreaks } from '@/data/sample-data';
 import type { Habit } from '@/models';
+import { fromDateKey } from '@/services/dates';
 import { filterHabits, formatFrequency, type HabitFilter } from '@/services/habits';
 import { useGrowthStore } from '@/store/growth-store';
 import { colors, spacing } from '@/theme';
@@ -41,12 +42,13 @@ function getBadge(habit: Habit): BadgeProps {
 export function HabitsScreen() {
   const habits = useGrowthStore((state) => state.habits);
   const completedHabitIds = useGrowthStore((state) => state.completedHabitIds);
+  const today = fromDateKey(useGrowthStore((state) => state.today));
   const toggleHabit = useGrowthStore((state) => state.toggleHabit);
   const [filter, setFilter] = useState<HabitFilter>('all');
   const [search, setSearch] = useState('');
   const [isSearching, setIsSearching] = useState(false);
 
-  const visibleHabits = filterHabits(habits, completedHabitIds, filter, search, new Date());
+  const visibleHabits = filterHabits(habits, completedHabitIds, filter, search, today);
 
   const closeSearch = () => {
     setSearch('');

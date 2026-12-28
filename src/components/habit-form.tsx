@@ -43,7 +43,8 @@ type HabitFormProps = {
   /** Valeurs de départ. Vide pour une création. */
   initialDraft?: HabitDraft;
   submitLabel: string;
-  onSubmit: (draft: HabitDraft) => void;
+  /** Indique si l'enregistrement a réussi. Sinon, le formulaire reste utilisable. */
+  onSubmit: (draft: HabitDraft) => Promise<boolean>;
 };
 
 /** Champs d'une habitude, communs à la création et à la modification. */
@@ -84,14 +85,14 @@ export function HabitForm({ initialDraft = EMPTY_DRAFT, submitLabel, onSubmit }:
     setFrequencyType(type);
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (isNameMissing || areDaysMissing) {
       setShowErrors(true);
       return;
     }
     if (isSubmitted.current) return;
     isSubmitted.current = true;
-    onSubmit({ name: name.trim(), icon, durationMinutes, frequency: getFrequency(), goalId });
+    isSubmitted.current = await onSubmit({ name: name.trim(), icon, durationMinutes, frequency: getFrequency(), goalId });
   };
 
   return (

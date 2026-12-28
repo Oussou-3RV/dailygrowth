@@ -10,6 +10,7 @@ import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { SummaryCard } from '@/components/summary-card';
 import { TaskRow } from '@/components/task-row';
+import { fromDateKey } from '@/services/dates';
 import {
   filterTasks,
   formatDueDate,
@@ -35,10 +36,10 @@ const EMPTY_MESSAGES: Record<TaskFilter, string> = {
 export function TasksScreen() {
   const tasks = useGrowthStore((state) => state.tasks);
   const goals = useGrowthStore((state) => state.goals);
+  const today = fromDateKey(useGrowthStore((state) => state.today));
   const toggleTask = useGrowthStore((state) => state.toggleTask);
   const [filter, setFilter] = useState<TaskFilter>('all');
 
-  const today = new Date();
   const visibleTasks = sortTasks(filterTasks(tasks, filter, today));
   const remainingTasks = tasks.filter((task) => !task.isDone);
   const lateCount = remainingTasks.filter((task) => isLate(task, today)).length;
