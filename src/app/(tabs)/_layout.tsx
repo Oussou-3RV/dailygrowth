@@ -51,6 +51,8 @@ export default function TabsLayout() {
           borderRadius: radius.md,
           overflow: 'hidden',
         },
+        // La largeur d'un onglet est fixe : agrandi, « Habitudes » serait coupé.
+        tabBarAllowFontScaling: false,
         tabBarIconStyle: { height: 24 },
         tabBarLabelStyle: { marginBottom: 3, fontSize: 11, lineHeight: 14, fontWeight: '600' },
       }}>

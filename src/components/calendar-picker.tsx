@@ -27,6 +27,7 @@ export function CalendarPicker({
         display="inline"
         locale="fr-FR"
         themeVariant="light"
+        // iOS seulement. Pour Android, la couleur se règle dans app.json.
         accentColor={colors.primary}
         value={value}
         minimumDate={minimumDate}

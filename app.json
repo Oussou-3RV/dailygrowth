@@ -36,7 +36,18 @@
           "imageWidth": 132
         }
       ],
-      "@react-native-community/datetimepicker",
+      [
+        "@react-native-community/datetimepicker",
+        {
+          "android": {
+            "datePicker": {
+              "colorAccent": {
+                "light": "#2B7D28"
+              }
+            }
+          }
+        }
+      ],
       "expo-sqlite"
     ],
     "experiments": {

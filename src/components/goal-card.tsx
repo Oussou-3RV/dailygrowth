@@ -33,7 +33,9 @@ export function GoalCard({ goal, progress, habits, tasks, onEdit }: GoalCardProp
           </Text>
           <View style={styles.details}>
             <Tag size={13} color={colors.textMuted} />
-            <Text style={typography.detail}>{goal.category}</Text>
+            <Text style={[typography.detail, styles.category]} numberOfLines={1}>
+              {goal.category}
+            </Text>
             <View style={styles.separator} />
             <Calendar size={13} color={colors.textMuted} />
             <Text style={typography.detail}>{formatMonthYear(fromDateKey(goal.targetDate))}</Text>
@@ -96,6 +98,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
+  },
+  // Si la place manque, la catégorie est abrégée et la date reste entière.
+  category: {
+    flexShrink: 1,
   },
   separator: {
     width: 1,
