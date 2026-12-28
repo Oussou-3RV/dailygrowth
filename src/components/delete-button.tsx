@@ -1,19 +1,31 @@
 import { Trash2 } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors, radius, spacing, typography } from '@/theme';
 
 type DeleteButtonProps = {
   label: string;
-  onPress: () => void;
+  /** Question posée avant de supprimer. */
+  question: string;
+  onConfirm: () => void;
 };
 
-/** Suppression : discrète, pour ne pas concurrencer l'action principale. */
-export function DeleteButton({ label, onPress }: DeleteButtonProps) {
+/**
+ * Suppression, toujours confirmée. Le bouton reste discret pour ne pas
+ * concurrencer l'action principale.
+ */
+export function DeleteButton({ label, question, onConfirm }: DeleteButtonProps) {
+  const askConfirmation = () => {
+    Alert.alert(question, 'Cette action est définitive.', [
+      { text: 'Annuler', style: 'cancel' },
+      { text: 'Supprimer', style: 'destructive', onPress: onConfirm },
+    ]);
+  };
+
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPress}
+      onPress={askConfirmation}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
       <Trash2 size={18} color={colors.error} />
       <Text style={[typography.bodyStrong, styles.label]}>{label}</Text>

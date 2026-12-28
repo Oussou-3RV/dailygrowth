@@ -107,6 +107,9 @@ export function HabitsScreen() {
             completed={completedHabitIds.includes(habit.id)}
             onToggle={() => toggleHabit(habit.id)}
             badge={getBadge(habit)}
+            onEdit={() =>
+              router.push({ pathname: '/edit-habit/[habitId]', params: { habitId: habit.id } })
+            }
           />
         ))}
         {visibleHabits.length === 0 && (

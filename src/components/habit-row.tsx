@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Badge, type BadgeProps } from '@/components/badge';
 import { CheckMark } from '@/components/check-mark';
 import { CheckableRow } from '@/components/checkable-row';
+import { EditButton } from '@/components/edit-button';
 import { ItemIcon } from '@/components/item-icon';
 import type { Habit } from '@/models';
 import { colors, spacing, typography } from '@/theme';
@@ -14,15 +15,18 @@ type HabitRowProps = {
   onToggle: () => void;
   /** Information en plus : série en cours ou fréquence. */
   badge?: BadgeProps;
+  /** Affiche un crayon à droite de la ligne. */
+  onEdit?: () => void;
 };
 
-export function HabitRow({ habit, completed, onToggle, badge }: HabitRowProps) {
+export function HabitRow({ habit, completed, onToggle, badge, onEdit }: HabitRowProps) {
   return (
     <CheckableRow
       label={[habit.name, `${habit.durationMinutes} minutes`, badge?.label].filter(Boolean).join(', ')}
       checked={completed}
       onToggle={onToggle}
-      spacious={badge !== undefined}>
+      spacious={badge !== undefined}
+      action={onEdit && <EditButton itemName={habit.name} onPress={onEdit} />}>
       <ItemIcon name={habit.icon} active={completed} />
       <View style={styles.content}>
         <Text style={typography.bodyStrong}>{habit.name}</Text>

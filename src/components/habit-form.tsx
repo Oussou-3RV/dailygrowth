@@ -31,20 +31,34 @@ const TIMES_PER_WEEK = [1, 2, 3, 4, 5, 6].map((times) => ({
   label: `${times} fois`,
 }));
 
+const EMPTY_DRAFT: HabitDraft = {
+  name: '',
+  icon: 'book',
+  durationMinutes: 15,
+  frequency: { type: 'daily' },
+  goalId: null,
+};
+
 type HabitFormProps = {
+  /** Valeurs de départ. Vide pour une création. */
+  initialDraft?: HabitDraft;
   submitLabel: string;
   onSubmit: (draft: HabitDraft) => void;
 };
 
-export function HabitForm({ submitLabel, onSubmit }: HabitFormProps) {
-  const [name, setName] = useState('');
-  const [icon, setIcon] = useState<IconName>('book');
-  const [durationMinutes, setDurationMinutes] = useState(15);
-  const [frequencyType, setFrequencyType] = useState<Frequency['type']>('daily');
+/** Champs d'une habitude, communs à la création et à la modification. */
+export function HabitForm({ initialDraft = EMPTY_DRAFT, submitLabel, onSubmit }: HabitFormProps) {
+  const { frequency } = initialDraft;
+  const [name, setName] = useState(initialDraft.name);
+  const [icon, setIcon] = useState<IconName>(initialDraft.icon);
+  const [durationMinutes, setDurationMinutes] = useState(initialDraft.durationMinutes);
+  const [frequencyType, setFrequencyType] = useState<Frequency['type']>(frequency.type);
   // Gardés même si l'on change de type : on les retrouve en revenant en arrière.
-  const [days, setDays] = useState<WeekDay[]>([]);
-  const [times, setTimes] = useState(3);
-  const [goalId, setGoalId] = useState<string | null>(null);
+  const [days, setDays] = useState<WeekDay[]>(
+    frequency.type === 'weekDays' ? frequency.days : [],
+  );
+  const [times, setTimes] = useState(frequency.type === 'timesPerWeek' ? frequency.times : 3);
+  const [goalId, setGoalId] = useState(initialDraft.goalId);
   const [showErrors, setShowErrors] = useState(false);
   // Empêche un double appui d'enregistrer deux fois.
   const isSubmitted = useRef(false);
@@ -84,7 +98,8 @@ export function HabitForm({ submitLabel, onSubmit }: HabitFormProps) {
     <>
       <FormField label="Nom" error={nameError}>
         <TextField
-          autoFocus
+          // À la création on écrit tout de suite ; à la modification on relit d'abord.
+          autoFocus={initialDraft.name === ''}
           accessibilityLabel="Nom"
           placeholder="Par exemple : écrire mon journal"
           returnKeyType="done"
@@ -126,7 +141,11 @@ export function HabitForm({ submitLabel, onSubmit }: HabitFormProps) {
         )}
       </FormField>
 
-      <GoalField value={goalId} onChange={setGoalId} />
+      <GoalField
+        value={goalId}
+        onChange={setGoalId}
+        initialGoalId={initialDraft.goalId}
+      />
 
       <PrimaryButton label={submitLabel} icon={Check} onPress={submit} />
     </>

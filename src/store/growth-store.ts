@@ -11,6 +11,8 @@ type GrowthState = {
   completedHabitIds: string[];
   toggleHabit: (habitId: string) => void;
   addHabit: (draft: HabitDraft) => void;
+  updateHabit: (habitId: string, draft: HabitDraft) => void;
+  deleteHabit: (habitId: string) => void;
   toggleTask: (taskId: string) => void;
   addTask: (draft: TaskDraft) => void;
   updateTask: (taskId: string, draft: TaskDraft) => void;
@@ -38,6 +40,22 @@ export const useGrowthStore = create<GrowthState>()((set) => ({
     set(({ habits }) => ({
       // Identifiant provisoire : SQLite le fournira en phase 5.
       habits: [...habits, { ...draft, id: `habit-${Date.now()}` }],
+    })),
+
+  updateHabit: (habitId, { name, icon, durationMinutes, frequency, goalId }) =>
+    set(({ habits }) => ({
+      habits: habits.map((habit) =>
+        habit.id === habitId
+          ? { ...habit, name, icon, durationMinutes, frequency, goalId }
+          : habit,
+      ),
+    })),
+
+  deleteHabit: (habitId) =>
+    set(({ habits, completedHabitIds }) => ({
+      habits: habits.filter((habit) => habit.id !== habitId),
+      // Sans cela, l'habitude supprimée compterait encore parmi les complétées.
+      completedHabitIds: completedHabitIds.filter((id) => id !== habitId),
     })),
 
   toggleTask: (taskId) =>

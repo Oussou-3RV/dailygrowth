@@ -1,9 +1,10 @@
-import { Calendar, Pencil, Target } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Calendar, Target } from 'lucide-react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Badge } from '@/components/badge';
 import { CheckMark } from '@/components/check-mark';
 import { CheckableRow } from '@/components/checkable-row';
+import { EditButton } from '@/components/edit-button';
 import type { Task } from '@/models';
 import { colors, spacing, typography } from '@/theme';
 
@@ -32,17 +33,7 @@ export function TaskRow({ task, onToggle, details, onEdit }: TaskRowProps) {
       checked={task.isDone}
       onToggle={onToggle}
       spacious={details !== undefined}
-      action={
-        onEdit && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Modifier : ${task.title}`}
-            onPress={onEdit}
-            style={({ pressed }) => [styles.edit, pressed && styles.pressed]}>
-            <Pencil size={17} color={colors.textMuted} />
-          </Pressable>
-        )
-      }>
+      action={onEdit && <EditButton itemName={task.title} onPress={onEdit} />}>
       <CheckMark checked={task.isDone} />
       <View style={styles.content}>
         <Text
@@ -79,14 +70,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.xs,
-  },
-  edit: {
-    width: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: {
-    opacity: 0.5,
   },
   late: {
     fontWeight: '600',
