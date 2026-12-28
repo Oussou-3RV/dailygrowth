@@ -2,16 +2,13 @@ import { Check } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 
 import { DueDateField } from '@/components/due-date-field';
-import { FilterChips } from '@/components/filter-chips';
 import { FormField } from '@/components/form-field';
+import { GoalField } from '@/components/goal-field';
 import { PrimaryButton } from '@/components/primary-button';
 import { TextField } from '@/components/text-field';
 import type { TaskDraft } from '@/models';
-import { useGrowthStore } from '@/store/growth-store';
 
 const TITLE_MAX_LENGTH = 80;
-/** Les choix manipulent du texte : cette valeur représente l'absence d'objectif. */
-const NO_GOAL = 'none';
 
 const EMPTY_DRAFT: TaskDraft = { title: '', dueDate: null, goalId: null };
 
@@ -24,8 +21,6 @@ type TaskFormProps = {
 
 /** Champs d'une tâche, communs à la création et à la modification. */
 export function TaskForm({ initialDraft = EMPTY_DRAFT, submitLabel, onSubmit }: TaskFormProps) {
-  const goals = useGrowthStore((state) => state.goals);
-
   const [title, setTitle] = useState(initialDraft.title);
   const [dueDate, setDueDate] = useState(initialDraft.dueDate);
   const [goalId, setGoalId] = useState(initialDraft.goalId);
@@ -35,14 +30,6 @@ export function TaskForm({ initialDraft = EMPTY_DRAFT, submitLabel, onSubmit }: 
 
   const isTitleMissing = title.trim() === '';
   const titleError = showErrors && isTitleMissing ? 'Donne un titre à ta tâche.' : undefined;
-
-  // Un objectif terminé n'est plus proposé, sauf si la tâche y est déjà associée.
-  const goalOptions = [
-    { value: NO_GOAL, label: 'Aucun' },
-    ...goals
-      .filter((goal) => !goal.isCompleted || goal.id === initialDraft.goalId)
-      .map((goal) => ({ value: goal.id, label: goal.title })),
-  ];
 
   const submit = () => {
     if (isTitleMissing) {
@@ -74,14 +61,11 @@ export function TaskForm({ initialDraft = EMPTY_DRAFT, submitLabel, onSubmit }: 
         <DueDateField value={dueDate} onChange={setDueDate} />
       </FormField>
 
-      <FormField label="Objectif associé">
-        <FilterChips
-          wrap
-          options={goalOptions}
-          selected={goalId ?? NO_GOAL}
-          onSelect={(value) => setGoalId(value === NO_GOAL ? null : value)}
-        />
-      </FormField>
+      <GoalField
+        value={goalId}
+        onChange={setGoalId}
+        initialGoalId={initialDraft.goalId}
+      />
 
       <PrimaryButton label={submitLabel} icon={Check} onPress={submit} />
     </>

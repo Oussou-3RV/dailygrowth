@@ -1,6 +1,7 @@
+import { router } from 'expo-router';
 import { Calendar, CalendarCheck, Flame, Plus, Search } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { BadgeProps } from '@/components/badge';
 import { BrandHeader } from '@/components/brand-header';
@@ -52,6 +53,13 @@ export function HabitsScreen() {
     setIsSearching(false);
   };
 
+  const openNewHabit = () => {
+    // Au retour, la nouvelle habitude doit être visible, sans filtre ni recherche.
+    setFilter('all');
+    closeSearch();
+    router.push('/new-habit');
+  };
+
   return (
     <Screen>
       <BrandHeader title="Mes habitudes" tagline="Construis ta régularité au quotidien." />
@@ -88,7 +96,7 @@ export function HabitsScreen() {
       <PrimaryButton
         label="Nouvelle habitude"
         icon={Plus}
-        onPress={() => Alert.alert('Bientôt disponible', 'La création arrive en phase 4.')}
+        onPress={openNewHabit}
       />
 
       <View style={styles.list}>

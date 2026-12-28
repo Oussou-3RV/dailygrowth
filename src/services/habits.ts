@@ -2,15 +2,21 @@ import type { Frequency, Habit, WeekDay } from '@/models';
 
 export type HabitFilter = 'all' | 'today' | 'completed';
 
-const DAY_LABELS: Record<WeekDay, string> = {
-  0: 'Dim',
-  1: 'Lun',
-  2: 'Mar',
-  3: 'Mer',
-  4: 'Jeu',
-  5: 'Ven',
-  6: 'Sam',
-};
+/** La semaine commence le lundi, mais `Date.getDay()` numérote à partir du dimanche. */
+export const WEEK_DAYS: { day: WeekDay; name: string }[] = [
+  { day: 1, name: 'Lundi' },
+  { day: 2, name: 'Mardi' },
+  { day: 3, name: 'Mercredi' },
+  { day: 4, name: 'Jeudi' },
+  { day: 5, name: 'Vendredi' },
+  { day: 6, name: 'Samedi' },
+  { day: 0, name: 'Dimanche' },
+];
+
+/** Les sept jours cochés reviennent à une habitude quotidienne. */
+export function createWeekDaysFrequency(days: WeekDay[]): Frequency {
+  return days.length === WEEK_DAYS.length ? { type: 'daily' } : { type: 'weekDays', days };
+}
 
 /** L'habitude est-elle prévue à cette date ? */
 export function isDueOn(habit: Habit, date: Date): boolean {
@@ -30,7 +36,10 @@ export function formatFrequency(frequency: Frequency): string {
     case 'timesPerWeek':
       return `${frequency.times} fois / semaine`;
     case 'weekDays':
-      return frequency.days.map((day) => DAY_LABELS[day]).join(', ');
+      // On parcourt la semaine, et non les jours cochés, pour garder l'ordre du calendrier.
+      return WEEK_DAYS.filter(({ day }) => frequency.days.includes(day))
+        .map(({ name }) => name.slice(0, 3))
+        .join(', ');
   }
 }
 

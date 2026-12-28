@@ -20,6 +20,9 @@ export type Habit = {
   goalId: string | null;
 };
 
+/** Ce que l'utilisateur saisit pour créer une habitude. */
+export type HabitDraft = Omit<Habit, 'id'>;
+
 export type Task = {
   id: string;
   title: string;
