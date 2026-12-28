@@ -13,6 +13,10 @@ export const colors = {
   primarySoft: '#D5EDD5',
   /** Carte d'un élément terminé, cartes de résumé. */
   primaryFaint: '#E8F6E9',
+  /** Écran de lancement : même valeur que dans app.json. */
+  launch: '#1F7A1F',
+  /** La terre, sous le sol de l'écran de lancement. */
+  launchSoil: '#165A17',
   /** Illustrations. */
   accent: '#5EB44F',
   text: '#101512',

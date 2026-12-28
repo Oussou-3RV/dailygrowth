@@ -4,24 +4,23 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { LaunchAnimation } from '@/components/launch-animation';
 import { DatabaseErrorScreen } from '@/screens/database-error-screen';
 import { useGrowthStore } from '@/store/growth-store';
 
 type DataStatus = 'loading' | 'ready' | 'failed';
 
-// L'écran de démarrage reste visible jusqu'à la lecture des données.
+// L'image de lancement reste visible jusqu'à ce que `LaunchAnimation` prenne sa place.
 SplashScreen.preventAutoHideAsync();
 
 /** Racine de la navigation. Les formulaires s'empilent au-dessus des onglets. */
 export default function RootLayout() {
   const load = useGrowthStore((state) => state.load);
   const [status, setStatus] = useState<DataStatus>('loading');
+  const [isLaunching, setIsLaunching] = useState(true);
 
   useEffect(() => {
-    if (status !== 'loading') {
-      SplashScreen.hide();
-      return;
-    }
+    if (status !== 'loading') return;
     load()
       .then(() => setStatus('ready'))
       .catch((error: unknown) => {
@@ -39,22 +38,28 @@ export default function RootLayout() {
     return () => subscription.remove();
   }, [load]);
 
-  if (status === 'loading') return null;
-  if (status === 'failed') return <DatabaseErrorScreen onRetry={() => setStatus('loading')} />;
-
   return (
     <>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="new-goal" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="edit-goal/[goalId]" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="new-habit" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="edit-habit/[habitId]" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="past-day" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="new-task" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="edit-task/[taskId]" options={{ presentation: 'modal' }} />
-      </Stack>
+      <StatusBar style={isLaunching ? 'light' : 'dark'} />
+      {status === 'failed' && <DatabaseErrorScreen onRetry={() => setStatus('loading')} />}
+      {status === 'ready' && (
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="new-goal" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="edit-goal/[goalId]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="new-habit" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="edit-habit/[habitId]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="past-day" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="new-task" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="edit-task/[taskId]" options={{ presentation: 'modal' }} />
+        </Stack>
+      )}
+      {isLaunching && (
+        <LaunchAnimation
+          isAppReady={status !== 'loading'}
+          onFinish={() => setIsLaunching(false)}
+        />
+      )}
     </>
   );
 }
