@@ -73,6 +73,20 @@ export const sampleTasks: Task[] = [
     dueDate: toDateKey(addDays(today, 2)),
     goalId: 'goal-3',
   },
+  {
+    id: 'task-5',
+    title: 'Trier mes notes de cours',
+    isDone: false,
+    dueDate: null,
+    goalId: null,
+  },
+  {
+    id: 'task-6',
+    title: 'Acheter un carnet',
+    isDone: true,
+    dueDate: toDateKey(addDays(today, -1)),
+    goalId: null,
+  },
 ];
 
 export const sampleGoals: Goal[] = [

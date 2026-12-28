@@ -21,6 +21,8 @@ export const colors = {
   checkboxBorder: '#7C8580',
   neutralSoft: '#EBEDEC',
   track: '#C9D8D0',
+  /** Échéance dépassée. Toujours accompagné du texte « En retard ». */
+  late: '#9A4B0B',
 } as const;
 
 export const spacing = {

@@ -35,6 +35,22 @@ export function formatMonthYear(date: Date): string {
   return capitalize(date.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }));
 }
 
+/** Exemples : « Hier », « Aujourd’hui », « Demain », « Ven. 1 janv. ». */
+export function formatRelativeDay(date: Date, today: Date): string {
+  switch (daysBetween(today, date)) {
+    case -1:
+      return 'Hier';
+    case 0:
+      return 'Aujourd’hui';
+    case 1:
+      return 'Demain';
+    default:
+      return capitalize(
+        date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }),
+      );
+  }
+}
+
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

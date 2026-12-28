@@ -1,20 +1,20 @@
 import { Calendar, CalendarCheck, Flame, Plus, Search } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import type { BadgeProps } from '@/components/badge';
 import { BrandHeader } from '@/components/brand-header';
-import { Card } from '@/components/card';
 import { EmptyMessage } from '@/components/empty-message';
 import { FilterChips } from '@/components/filter-chips';
 import { HabitRow } from '@/components/habit-row';
 import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { SearchField } from '@/components/search-field';
+import { SummaryCard } from '@/components/summary-card';
 import { sampleCompletedHabitIds, sampleHabits, sampleStreaks } from '@/data/sample-data';
 import type { Habit } from '@/models';
 import { filterHabits, formatFrequency, type HabitFilter } from '@/services/habits';
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 const FILTERS: { value: HabitFilter; label: string }[] = [
   { value: 'all', label: 'Toutes' },
@@ -60,18 +60,11 @@ export function HabitsScreen() {
     <Screen>
       <BrandHeader title="Mes habitudes" tagline="Construis ta régularité au quotidien." />
 
-      <Card style={styles.summary}>
-        <View style={styles.summaryIcon}>
-          <CalendarCheck size={30} color={colors.primaryDark} />
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.summaryText}>
-          <Text style={typography.section}>{sampleHabits.length} habitudes actives</Text>
-          <Text style={[typography.body, styles.muted]}>
-            {completedIds.length} {completedIds.length > 1 ? 'complétées' : 'complétée'} aujourd’hui
-          </Text>
-        </View>
-      </Card>
+      <SummaryCard
+        icon={CalendarCheck}
+        title={`${sampleHabits.length} habitudes actives`}
+        detail={`${completedIds.length} ${completedIds.length > 1 ? 'complétées' : 'complétée'} aujourd’hui`}
+      />
 
       <View style={styles.filters}>
         {isSearching ? (
@@ -123,31 +116,6 @@ export function HabitsScreen() {
 }
 
 const styles = StyleSheet.create({
-  muted: {
-    color: colors.textMuted,
-  },
-  summary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.lg,
-    paddingHorizontal: spacing.lg,
-  },
-  summaryIcon: {
-    width: 64,
-    height: 64,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 32,
-    backgroundColor: colors.primarySoft,
-  },
-  divider: {
-    width: 1,
-    height: 44,
-    backgroundColor: colors.track,
-  },
-  summaryText: {
-    flex: 1,
-  },
   filters: {
     flexDirection: 'row',
     alignItems: 'center',
