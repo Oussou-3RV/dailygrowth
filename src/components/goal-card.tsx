@@ -2,6 +2,7 @@ import { Calendar, Sprout, Square, Tag } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/card';
+import { EditButton } from '@/components/edit-button';
 import { GoalLinkRow } from '@/components/goal-link-row';
 import { ItemIcon } from '@/components/item-icon';
 import { ProgressBar } from '@/components/progress-bar';
@@ -18,9 +19,10 @@ type GoalCardProps = {
   /** Habitudes et tâches associées à cet objectif. */
   habits: Habit[];
   tasks: Task[];
+  onEdit: () => void;
 };
 
-export function GoalCard({ goal, progress, habits, tasks }: GoalCardProps) {
+export function GoalCard({ goal, progress, habits, tasks, onEdit }: GoalCardProps) {
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
@@ -38,6 +40,9 @@ export function GoalCard({ goal, progress, habits, tasks }: GoalCardProps) {
           </View>
         </View>
         <TargetIllustration size={36} />
+        <View style={styles.edit}>
+          <EditButton itemName={goal.title} onPress={onEdit} />
+        </View>
       </View>
 
       <View style={styles.progress}>
@@ -76,6 +81,12 @@ const styles = StyleSheet.create({
   },
   heading: {
     flex: 1,
+  },
+  // Compense les marges de la carte pour aligner le crayon sur ceux des autres écrans.
+  edit: {
+    flexDirection: 'row',
+    alignSelf: 'stretch',
+    marginHorizontal: -12,
   },
   details: {
     flexDirection: 'row',

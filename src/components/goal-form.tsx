@@ -17,18 +17,29 @@ const DEFAULT_MONTHS = 3;
 
 const CATEGORY_OPTIONS = GOAL_CATEGORIES.map((category) => ({ value: category, label: category }));
 
+type GoalStatus = 'active' | 'completed';
+
+const STATUS_OPTIONS: { value: GoalStatus; label: string }[] = [
+  { value: 'active', label: 'En cours' },
+  { value: 'completed', label: 'Terminé' },
+];
+
 type GoalFormProps = {
+  /** Objectif à modifier. Absent pour une création. */
+  initialDraft?: GoalDraft;
   submitLabel: string;
   onSubmit: (draft: GoalDraft) => void;
 };
 
-export function GoalForm({ submitLabel, onSubmit }: GoalFormProps) {
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<GoalCategory>('Personnel');
-  const [icon, setIcon] = useState<IconName>('book');
-  const [targetDate, setTargetDate] = useState(() =>
-    toDateKey(addMonths(new Date(), DEFAULT_MONTHS)),
+/** Champs d'un objectif, communs à la création et à la modification. */
+export function GoalForm({ initialDraft, submitLabel, onSubmit }: GoalFormProps) {
+  const [title, setTitle] = useState(initialDraft?.title ?? '');
+  const [category, setCategory] = useState<GoalCategory>(initialDraft?.category ?? 'Personnel');
+  const [icon, setIcon] = useState<IconName>(initialDraft?.icon ?? 'book');
+  const [targetDate, setTargetDate] = useState(
+    () => initialDraft?.targetDate ?? toDateKey(addMonths(new Date(), DEFAULT_MONTHS)),
   );
+  const [isCompleted, setIsCompleted] = useState(initialDraft?.isCompleted ?? false);
   const [showErrors, setShowErrors] = useState(false);
   // Empêche un double appui d'enregistrer deux fois.
   const isSubmitted = useRef(false);
@@ -48,14 +59,15 @@ export function GoalForm({ submitLabel, onSubmit }: GoalFormProps) {
     }
     if (isSubmitted.current) return;
     isSubmitted.current = true;
-    onSubmit({ title: title.trim(), category, icon, targetDate });
+    onSubmit({ title: title.trim(), category, icon, targetDate, isCompleted });
   };
 
   return (
     <>
       <FormField label="Titre" error={titleError}>
         <TextField
-          autoFocus
+          // À la création on écrit tout de suite ; à la modification on relit d'abord.
+          autoFocus={!initialDraft}
           accessibilityLabel="Titre"
           placeholder="Par exemple : courir un semi-marathon"
           returnKeyType="done"
@@ -82,6 +94,18 @@ export function GoalForm({ submitLabel, onSubmit }: GoalFormProps) {
       <FormField label="Échéance">
         <TargetDateField value={targetDate} onChange={setTargetDate} />
       </FormField>
+
+      {/* Un nouvel objectif est forcément en cours : le statut n'apparaît qu'à la modification. */}
+      {initialDraft && (
+        <FormField label="Statut">
+          <FilterChips
+            wrap
+            options={STATUS_OPTIONS}
+            selected={isCompleted ? 'completed' : 'active'}
+            onSelect={(status) => setIsCompleted(status === 'completed')}
+          />
+        </FormField>
+      )}
 
       <PrimaryButton label={submitLabel} icon={Check} onPress={submit} />
     </>

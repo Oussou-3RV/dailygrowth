@@ -64,9 +64,12 @@ export function GoalsScreen() {
           <GoalCard
             key={goal.id}
             goal={goal}
-            progress={sampleGoalProgress[goal.id] ?? 0}
+            progress={goal.isCompleted ? 1 : (sampleGoalProgress[goal.id] ?? 0)}
             habits={habits.filter((habit) => habit.goalId === goal.id)}
             tasks={tasks.filter((task) => task.goalId === goal.id && !task.isDone)}
+            onEdit={() =>
+              router.push({ pathname: '/edit-goal/[goalId]', params: { goalId: goal.id } })
+            }
           />
         ))}
         {visibleGoals.length === 0 && <EmptyMessage message={EMPTY_MESSAGES[filter]} />}

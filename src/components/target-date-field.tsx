@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Keyboard, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { CalendarPicker } from '@/components/calendar-picker';
 import { FilterChips } from '@/components/filter-chips';
@@ -31,11 +31,16 @@ export function TargetDateField({ value, onChange }: TargetDateFieldProps) {
     value: toDateKey(addMonths(today, months)),
     label,
   }));
+  // Une échéance dépassée n'est plus acceptée par le calendrier : il s'ouvre sur demain.
+  const tomorrow = addDays(today, 1);
+  const isPickable = value >= toDateKey(tomorrow);
   const isShortcut = shortcuts.some((shortcut) => shortcut.value === value);
 
   const selectChoice = (choice: string) => {
     Keyboard.dismiss();
     if (choice === OTHER_DATE) {
+      // Le calendrier d'iOS s'ouvre avec un jour déjà surligné : ce jour devient la valeur.
+      if (Platform.OS === 'ios' && !isPickerOpen && !isPickable) onChange(toDateKey(tomorrow));
       setIsPickerOpen((isOpen) => !isOpen);
       return;
     }
@@ -56,8 +61,8 @@ export function TargetDateField({ value, onChange }: TargetDateFieldProps) {
       </Text>
       {isPickerOpen && (
         <CalendarPicker
-          value={fromDateKey(value)}
-          minimumDate={addDays(today, 1)}
+          value={isPickable ? fromDateKey(value) : tomorrow}
+          minimumDate={tomorrow}
           onSelect={(date) => {
             setIsPickerOpen(false);
             onChange(toDateKey(date));

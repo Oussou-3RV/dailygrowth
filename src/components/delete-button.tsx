@@ -7,6 +7,8 @@ type DeleteButtonProps = {
   label: string;
   /** Question posée avant de supprimer. */
   question: string;
+  /** Conséquence à connaître, en plus du caractère définitif. */
+  consequence?: string;
   onConfirm: () => void;
 };
 
@@ -14,9 +16,10 @@ type DeleteButtonProps = {
  * Suppression, toujours confirmée. Le bouton reste discret pour ne pas
  * concurrencer l'action principale.
  */
-export function DeleteButton({ label, question, onConfirm }: DeleteButtonProps) {
+export function DeleteButton({ label, question, consequence, onConfirm }: DeleteButtonProps) {
   const askConfirmation = () => {
-    Alert.alert(question, 'Cette action est définitive.', [
+    const message = ['Cette action est définitive.', consequence].filter(Boolean).join(' ');
+    Alert.alert(question, message, [
       { text: 'Annuler', style: 'cancel' },
       { text: 'Supprimer', style: 'destructive', onPress: onConfirm },
     ]);

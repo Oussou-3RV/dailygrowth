@@ -20,7 +20,7 @@ export type Habit = {
   goalId: string | null;
 };
 
-/** Ce que l'utilisateur saisit pour créer une habitude. */
+/** Ce que l'utilisateur saisit pour créer ou modifier une habitude. */
 export type HabitDraft = Omit<Habit, 'id'>;
 
 export type Task = {
@@ -55,8 +55,8 @@ export type Goal = {
   isCompleted: boolean;
 };
 
-/** Ce que l'utilisateur saisit pour créer un objectif. Le reste est géré par le store. */
-export type GoalDraft = Omit<Goal, 'id' | 'isCompleted'>;
+/** Ce que l'utilisateur saisit pour créer ou modifier un objectif. */
+export type GoalDraft = Omit<Goal, 'id'>;
 
 /** Les 7 derniers jours, les 30 derniers jours ou les 3 derniers mois. */
 export type StatsPeriod = 'week' | 'month' | 'quarter';

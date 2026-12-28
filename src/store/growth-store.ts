@@ -14,6 +14,8 @@ type GrowthState = {
   updateHabit: (habitId: string, draft: HabitDraft) => void;
   deleteHabit: (habitId: string) => void;
   addGoal: (draft: GoalDraft) => void;
+  updateGoal: (goalId: string, draft: GoalDraft) => void;
+  deleteGoal: (goalId: string) => void;
   toggleTask: (taskId: string) => void;
   addTask: (draft: TaskDraft) => void;
   updateTask: (taskId: string, draft: TaskDraft) => void;
@@ -62,7 +64,22 @@ export const useGrowthStore = create<GrowthState>()((set) => ({
   addGoal: (draft) =>
     set(({ goals }) => ({
       // Identifiant provisoire : SQLite le fournira en phase 5.
-      goals: [...goals, { ...draft, id: `goal-${Date.now()}`, isCompleted: false }],
+      goals: [...goals, { ...draft, id: `goal-${Date.now()}` }],
+    })),
+
+  updateGoal: (goalId, { title, category, icon, targetDate, isCompleted }) =>
+    set(({ goals }) => ({
+      goals: goals.map((goal) =>
+        goal.id === goalId ? { ...goal, title, category, icon, targetDate, isCompleted } : goal,
+      ),
+    })),
+
+  deleteGoal: (goalId) =>
+    set(({ goals, habits, tasks }) => ({
+      goals: goals.filter((goal) => goal.id !== goalId),
+      // Les habitudes et les tâches restent, mais deviennent indépendantes.
+      habits: habits.map((habit) => (habit.goalId === goalId ? { ...habit, goalId: null } : habit)),
+      tasks: tasks.map((task) => (task.goalId === goalId ? { ...task, goalId: null } : task)),
     })),
 
   toggleTask: (taskId) =>

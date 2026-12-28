@@ -41,9 +41,10 @@ export function formatLongDate(date: Date): string {
   );
 }
 
-/** Exemple : « 27 mars 2027 ». */
+/** Exemples : « 27 mars 2027 », « 1er avril 2027 ». */
 export function formatFullDate(date: Date): string {
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const day = date.getDate() === 1 ? '1er' : String(date.getDate());
+  return `${day} ${date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`;
 }
 
 /** Exemple : « Déc. 2027 ». */
