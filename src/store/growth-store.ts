@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import { createId, getDatabase } from '@/database/database';
 import * as goalRepository from '@/database/goal-repository';
 import * as habitRepository from '@/database/habit-repository';
+import * as settingsRepository from '@/database/settings-repository';
 import * as taskRepository from '@/database/task-repository';
 import type { Goal, GoalDraft, Habit, HabitCompletion, HabitDraft, Task, TaskDraft } from '@/models';
 import { toDateKey } from '@/services/dates';
@@ -12,6 +13,8 @@ import { toDateKey } from '@/services/dates';
 type GrowthData = {
   /** Jour affiché, au format AAAA-MM-JJ. Il est relu au retour dans l'application. */
   today: string;
+  /** `null` : jamais demandé, c'est le premier lancement. Vide : pas donné. */
+  userName: string | null;
   habits: Habit[];
   goals: Goal[];
   tasks: Task[];
@@ -25,6 +28,7 @@ type SaveResult = Promise<boolean>;
 type GrowthState = GrowthData & {
   /** Lit la base. Échoue si elle ne s'ouvre pas. */
   load: () => Promise<void>;
+  setUserName: (name: string) => SaveResult;
   /** Coche ou décoche l'habitude à cette date (AAAA-MM-JJ), aujourd'hui ou avant. */
   toggleHabit: (habitId: string, date: string) => SaveResult;
   addHabit: (draft: HabitDraft) => SaveResult;
@@ -42,6 +46,7 @@ type GrowthState = GrowthData & {
 async function readData(db: SQLiteDatabase): Promise<GrowthData> {
   return {
     today: toDateKey(new Date()),
+    userName: await settingsRepository.findUserName(db),
     habits: await habitRepository.findHabits(db),
     goals: await goalRepository.findGoals(db),
     tasks: await taskRepository.findTasks(db),
@@ -80,12 +85,15 @@ export const useGrowthStore = create<GrowthState>()((set) => {
 
   return {
     today: toDateKey(new Date()),
+    userName: null,
     habits: [],
     goals: [],
     tasks: [],
     completions: [],
 
     load: () => runInOrder(async () => set(await readData(await getDatabase()))),
+
+    setUserName: (name) => save((db) => settingsRepository.saveUserName(db, name)),
 
     toggleHabit: (habitId, date) =>
       save((db) => habitRepository.toggleCompletion(db, habitId, date)),

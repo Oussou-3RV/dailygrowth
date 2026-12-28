@@ -10,10 +10,12 @@ type BrandHeaderProps = {
   tagline: string;
   /** Contenu facultatif entre le titre et l'accroche, comme la date. */
   children?: ReactNode;
+  /** Bouton facultatif à droite du titre. */
+  titleAction?: ReactNode;
 };
 
 /** En-tête commun aux cinq écrans : logo, paysage, titre et accroche. */
-export function BrandHeader({ title, tagline, children }: BrandHeaderProps) {
+export function BrandHeader({ title, tagline, children, titleAction }: BrandHeaderProps) {
   return (
     <View>
       <View style={styles.landscape} pointerEvents="none">
@@ -25,9 +27,12 @@ export function BrandHeader({ title, tagline, children }: BrandHeaderProps) {
         </View>
         <Text style={typography.section}>DailyGrowth</Text>
       </View>
-      <Text style={typography.title} accessibilityRole="header">
-        {title}
-      </Text>
+      <View style={styles.titleRow}>
+        <Text style={[typography.title, styles.title]} accessibilityRole="header">
+          {title}
+        </Text>
+        {titleAction}
+      </View>
       {children}
       <Text style={[typography.body, styles.tagline]}>{tagline}</Text>
       <View style={styles.underline} />
@@ -54,6 +59,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 10,
     backgroundColor: colors.primarySoft,
+  },
+  titleRow: {
+    flexDirection: 'row',
+  },
+  title: {
+    flexShrink: 1,
   },
   tagline: {
     marginTop: spacing.xs,

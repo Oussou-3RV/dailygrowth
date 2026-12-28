@@ -16,6 +16,7 @@ SplashScreen.preventAutoHideAsync();
 /** Racine de la navigation. Les formulaires s'empilent au-dessus des onglets. */
 export default function RootLayout() {
   const load = useGrowthStore((state) => state.load);
+  const isFirstLaunch = useGrowthStore((state) => state.userName === null);
   const [status, setStatus] = useState<DataStatus>('loading');
   const [isLaunching, setIsLaunching] = useState(true);
 
@@ -44,14 +45,21 @@ export default function RootLayout() {
       {status === 'failed' && <DatabaseErrorScreen onRetry={() => setStatus('loading')} />}
       {status === 'ready' && (
         <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="new-goal" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="edit-goal/[goalId]" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="new-habit" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="edit-habit/[habitId]" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="past-day" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="new-task" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="edit-task/[taskId]" options={{ presentation: 'modal' }} />
+          {/* Un seul des deux groupes existe : donner sa réponse ouvre l'Accueil. */}
+          <Stack.Protected guard={isFirstLaunch}>
+            <Stack.Screen name="welcome" />
+          </Stack.Protected>
+          <Stack.Protected guard={!isFirstLaunch}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="new-goal" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="edit-goal/[goalId]" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="new-habit" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="edit-habit/[habitId]" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="past-day" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="new-task" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="edit-task/[taskId]" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="edit-name" options={{ presentation: 'modal' }} />
+          </Stack.Protected>
         </Stack>
       )}
       {isLaunching && (

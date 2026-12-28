@@ -1,16 +1,18 @@
+import { router } from 'expo-router';
 import { ClipboardCheck, Sprout, Target } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { BrandHeader } from '@/components/brand-header';
 import { Card } from '@/components/card';
+import { EditButton } from '@/components/edit-button';
 import { EmptyMessage } from '@/components/empty-message';
 import { HabitRow } from '@/components/habit-row';
 import { ProgressBar } from '@/components/progress-bar';
 import { ProgressRing } from '@/components/progress-ring';
 import { Screen } from '@/components/screen';
 import { SectionHeader } from '@/components/section-header';
+import { StarterGuide } from '@/components/starter-guide';
 import { TaskRow } from '@/components/task-row';
-import { sampleUserName } from '@/data/sample-data';
 import { getCompletedHabitIds } from '@/services/completions';
 import { computeDailyProgress, formatPercent } from '@/services/daily-progress';
 import { formatLongDate, fromDateKey } from '@/services/dates';
@@ -25,6 +27,7 @@ import { useGrowthStore } from '@/store/growth-store';
 import { colors, spacing, typography } from '@/theme';
 
 export function HomeScreen() {
+  const userName = useGrowthStore((state) => state.userName);
   const habits = useGrowthStore((state) => state.habits);
   const goals = useGrowthStore((state) => state.goals);
   const tasks = useGrowthStore((state) => state.tasks);
@@ -50,41 +53,56 @@ export function HomeScreen() {
     todayTasks.length,
   );
 
+  const hasHabits = habits.length > 0;
+
   return (
     <Screen compact>
-      <BrandHeader title={`Bonjour ${sampleUserName} 👋`} tagline="Chaque petit effort compte.">
+      <BrandHeader
+        title={userName ? `Bonjour ${userName} 👋` : 'Bonjour 👋'}
+        tagline="Chaque petit effort compte."
+        titleAction={
+          <EditButton itemName="mon prénom" onPress={() => router.push('/edit-name')} />
+        }>
         <Text style={[typography.body, styles.muted]}>{formatLongDate(today)}</Text>
       </BrandHeader>
 
-      <Card style={styles.summary}>
-        <ProgressRing ratio={progress.ratio} label={`${progress.done}/${progress.total}`} />
-        <View style={styles.divider} />
-        <View style={styles.summaryText}>
-          <Text style={typography.section}>{formatPercent(progress.ratio)} accompli</Text>
-          <Text style={[typography.body, styles.muted]}>aujourd’hui</Text>
+      {(hasHabits || progress.total > 0) && (
+        <Card style={styles.summary}>
+          <ProgressRing ratio={progress.ratio} label={`${progress.done}/${progress.total}`} />
+          <View style={styles.divider} />
+          <View style={styles.summaryText}>
+            <Text style={typography.section}>{formatPercent(progress.ratio)} accompli</Text>
+            <Text style={[typography.body, styles.muted]}>aujourd’hui</Text>
+          </View>
+        </Card>
+      )}
+
+      {hasHabits ? (
+        <View style={styles.section}>
+          <SectionHeader title="Habitudes du jour" icon={Sprout} href="/habits" />
+          {todayHabits.map((habit) => (
+            <HabitRow
+              key={habit.id}
+              habit={habit}
+              completed={completedHabitIds.includes(habit.id)}
+              onToggle={() => toggleHabit(habit.id, todayKey)}
+            />
+          ))}
+          {todayHabits.length === 0 && <EmptyMessage message="Aucune habitude prévue aujourd’hui." />}
         </View>
-      </Card>
+      ) : (
+        <StarterGuide hasGoals={goals.length > 0} hasTasks={tasks.length > 0} />
+      )}
 
-      <View style={styles.section}>
-        <SectionHeader title="Habitudes du jour" icon={Sprout} href="/habits" />
-        {todayHabits.map((habit) => (
-          <HabitRow
-            key={habit.id}
-            habit={habit}
-            completed={completedHabitIds.includes(habit.id)}
-            onToggle={() => toggleHabit(habit.id, todayKey)}
-          />
-        ))}
-        {todayHabits.length === 0 && <EmptyMessage message="Aucune habitude prévue aujourd’hui." />}
-      </View>
-
-      <View style={styles.section}>
-        <SectionHeader title="Tâches du jour" icon={ClipboardCheck} href="/tasks" />
-        {todayTasks.map((task) => (
-          <TaskRow key={task.id} task={task} onToggle={() => toggleTask(task.id)} />
-        ))}
-        {todayTasks.length === 0 && <EmptyMessage message="Aucune tâche pour aujourd’hui." />}
-      </View>
+      {(hasHabits || tasks.length > 0) && (
+        <View style={styles.section}>
+          <SectionHeader title="Tâches du jour" icon={ClipboardCheck} href="/tasks" />
+          {todayTasks.map((task) => (
+            <TaskRow key={task.id} task={task} onToggle={() => toggleTask(task.id)} />
+          ))}
+          {todayTasks.length === 0 && <EmptyMessage message="Aucune tâche pour aujourd’hui." />}
+        </View>
+      )}
 
       {focusGoal && (
         <Card style={styles.focus}>

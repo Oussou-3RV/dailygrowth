@@ -1,7 +1,6 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
 import { MIGRATIONS } from '@/database/migrations';
-import { addSamplesOnce } from '@/database/sample-seed';
 
 const DATABASE_NAME = 'daily-growth.db';
 
@@ -22,7 +21,6 @@ async function openAndMigrate(): Promise<SQLiteDatabase> {
   // SQLite ignore les clés étrangères tant qu'on ne les active pas, à chaque ouverture.
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   await migrate(db);
-  await addSamplesOnce(db);
   return db;
 }
 

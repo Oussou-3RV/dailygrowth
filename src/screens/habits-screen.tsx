@@ -71,7 +71,7 @@ export function HabitsScreen() {
 
       <SummaryCard
         icon={CalendarCheck}
-        title={`${habits.length} habitudes actives`}
+        title={`${habits.length} ${habits.length > 1 ? 'habitudes actives' : 'habitude active'}`}
         detail={`${formatCompletedCount(completedHabitIds.length)} aujourd’hui`}
       />
 
