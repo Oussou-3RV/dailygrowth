@@ -10,8 +10,9 @@ import { GoalCard } from '@/components/goal-card';
 import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { SummitIllustration } from '@/components/summit-illustration';
-import { sampleGoalProgress, sampleGoals, sampleHabits, sampleTasks } from '@/data/sample-data';
+import { sampleGoalProgress } from '@/data/sample-data';
 import { countCloseDeadlines, filterGoals, type GoalFilter } from '@/services/goals';
+import { useGrowthStore } from '@/store/growth-store';
 import { colors, spacing, typography } from '@/theme';
 
 const FILTERS: { value: GoalFilter; label: string }[] = [
@@ -27,15 +28,18 @@ const EMPTY_MESSAGES: Record<GoalFilter, string> = {
 };
 
 export function GoalsScreen() {
+  const goals = useGrowthStore((state) => state.goals);
+  const habits = useGrowthStore((state) => state.habits);
+  const tasks = useGrowthStore((state) => state.tasks);
   const [filter, setFilter] = useState<GoalFilter>('active');
 
-  const visibleGoals = filterGoals(sampleGoals, filter);
-  const activeCount = filterGoals(sampleGoals, 'active').length;
-  const closeDeadlines = countCloseDeadlines(sampleGoals, new Date());
+  const visibleGoals = filterGoals(goals, filter);
+  const activeCount = filterGoals(goals, 'active').length;
+  const closeDeadlines = countCloseDeadlines(goals, new Date());
 
   const filterOptions = FILTERS.map(({ value, label }) => ({
     value,
-    label: `${label} (${filterGoals(sampleGoals, value).length})`,
+    label: `${label} (${filterGoals(goals, value).length})`,
   }));
 
   return (
@@ -58,8 +62,8 @@ export function GoalsScreen() {
             key={goal.id}
             goal={goal}
             progress={sampleGoalProgress[goal.id] ?? 0}
-            habits={sampleHabits.filter((habit) => habit.goalId === goal.id)}
-            tasks={sampleTasks.filter((task) => task.goalId === goal.id && !task.isDone)}
+            habits={habits.filter((habit) => habit.goalId === goal.id)}
+            tasks={tasks.filter((task) => task.goalId === goal.id && !task.isDone)}
           />
         ))}
         {visibleGoals.length === 0 && <EmptyMessage message={EMPTY_MESSAGES[filter]} />}

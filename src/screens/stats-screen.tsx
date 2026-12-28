@@ -22,7 +22,7 @@ import { SegmentedControl } from '@/components/segmented-control';
 import { StatTile } from '@/components/stat-tile';
 import { TimeDonut } from '@/components/time-donut';
 import { TrendIllustration } from '@/components/trend-illustration';
-import { sampleHabits, sampleStats, sampleStreaks } from '@/data/sample-data';
+import { sampleStats, sampleStreaks } from '@/data/sample-data';
 import type { StatsPeriod } from '@/models';
 import { formatPercent } from '@/services/daily-progress';
 import {
@@ -34,6 +34,7 @@ import {
   totalMinutes,
   type TrendDirection,
 } from '@/services/stats';
+import { useGrowthStore } from '@/store/growth-store';
 import { colors, spacing, typography } from '@/theme';
 
 const PERIODS: { value: StatsPeriod; label: string }[] = [
@@ -49,6 +50,7 @@ const TREND_ICONS: Record<TrendDirection, LucideIcon> = {
 };
 
 export function StatsScreen() {
+  const habits = useGrowthStore((state) => state.habits);
   const [period, setPeriod] = useState<StatsPeriod>('week');
 
   const stats = sampleStats[period];
@@ -62,7 +64,7 @@ export function StatsScreen() {
   const timeShares = computeTimeShares(stats.time).map((share, index) => ({
     ...share,
     id: share.habitId,
-    name: sampleHabits.find((habit) => habit.id === share.habitId)?.name ?? 'Habitude supprimée',
+    name: habits.find((habit) => habit.id === share.habitId)?.name ?? 'Habitude supprimée',
     color: colors.chart[index % colors.chart.length],
   }));
 

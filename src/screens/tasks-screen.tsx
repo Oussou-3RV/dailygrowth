@@ -9,7 +9,6 @@ import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { SummaryCard } from '@/components/summary-card';
 import { TaskRow } from '@/components/task-row';
-import { sampleGoals, sampleTasks } from '@/data/sample-data';
 import {
   filterTasks,
   formatDueDate,
@@ -17,6 +16,7 @@ import {
   sortTasks,
   type TaskFilter,
 } from '@/services/tasks';
+import { useGrowthStore } from '@/store/growth-store';
 import { spacing } from '@/theme';
 
 const FILTERS: { value: TaskFilter; label: string }[] = [
@@ -32,8 +32,9 @@ const EMPTY_MESSAGES: Record<TaskFilter, string> = {
 };
 
 export function TasksScreen() {
-  // État provisoire, propre à cet écran. Il sera partagé avec l'Accueil en phase 4.
-  const [tasks, setTasks] = useState(sampleTasks);
+  const tasks = useGrowthStore((state) => state.tasks);
+  const goals = useGrowthStore((state) => state.goals);
+  const toggleTask = useGrowthStore((state) => state.toggleTask);
   const [filter, setFilter] = useState<TaskFilter>('all');
 
   const today = new Date();
@@ -47,12 +48,6 @@ export function TasksScreen() {
     value,
     label: `${label} (${filterTasks(tasks, value, today).length})`,
   }));
-
-  const toggleTask = (taskId: string) => {
-    setTasks((current) =>
-      current.map((task) => (task.id === taskId ? { ...task, isDone: !task.isDone } : task)),
-    );
-  };
 
   return (
     <Screen>
@@ -83,7 +78,7 @@ export function TasksScreen() {
             details={{
               dueLabel: formatDueDate(task, today),
               isLate: isLate(task, today),
-              goalTitle: sampleGoals.find((goal) => goal.id === task.goalId)?.title,
+              goalTitle: goals.find((goal) => goal.id === task.goalId)?.title,
             }}
           />
         ))}

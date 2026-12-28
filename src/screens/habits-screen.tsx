@@ -11,9 +11,10 @@ import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { SearchField } from '@/components/search-field';
 import { SummaryCard } from '@/components/summary-card';
-import { sampleCompletedHabitIds, sampleHabits, sampleStreaks } from '@/data/sample-data';
+import { sampleStreaks } from '@/data/sample-data';
 import type { Habit } from '@/models';
 import { filterHabits, formatFrequency, type HabitFilter } from '@/services/habits';
+import { useGrowthStore } from '@/store/growth-store';
 import { colors, spacing } from '@/theme';
 
 const FILTERS: { value: HabitFilter; label: string }[] = [
@@ -37,19 +38,14 @@ function getBadge(habit: Habit): BadgeProps {
 }
 
 export function HabitsScreen() {
-  // État provisoire, propre à cet écran. Il sera partagé avec l'Accueil en phase 4.
-  const [completedIds, setCompletedIds] = useState(sampleCompletedHabitIds);
+  const habits = useGrowthStore((state) => state.habits);
+  const completedHabitIds = useGrowthStore((state) => state.completedHabitIds);
+  const toggleHabit = useGrowthStore((state) => state.toggleHabit);
   const [filter, setFilter] = useState<HabitFilter>('all');
   const [search, setSearch] = useState('');
   const [isSearching, setIsSearching] = useState(false);
 
-  const visibleHabits = filterHabits(sampleHabits, completedIds, filter, search, new Date());
-
-  const toggleHabit = (habitId: string) => {
-    setCompletedIds((ids) =>
-      ids.includes(habitId) ? ids.filter((id) => id !== habitId) : [...ids, habitId],
-    );
-  };
+  const visibleHabits = filterHabits(habits, completedHabitIds, filter, search, new Date());
 
   const closeSearch = () => {
     setSearch('');
@@ -62,8 +58,8 @@ export function HabitsScreen() {
 
       <SummaryCard
         icon={CalendarCheck}
-        title={`${sampleHabits.length} habitudes actives`}
-        detail={`${completedIds.length} ${completedIds.length > 1 ? 'complétées' : 'complétée'} aujourd’hui`}
+        title={`${habits.length} habitudes actives`}
+        detail={`${completedHabitIds.length} ${completedHabitIds.length > 1 ? 'complétées' : 'complétée'} aujourd’hui`}
       />
 
       <View style={styles.filters}>
@@ -100,7 +96,7 @@ export function HabitsScreen() {
           <HabitRow
             key={habit.id}
             habit={habit}
-            completed={completedIds.includes(habit.id)}
+            completed={completedHabitIds.includes(habit.id)}
             onToggle={() => toggleHabit(habit.id)}
             badge={getBadge(habit)}
           />

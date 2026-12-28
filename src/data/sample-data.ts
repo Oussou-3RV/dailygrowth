@@ -123,8 +123,6 @@ export const sampleGoals: Goal[] = [
   },
 ];
 
-export const sampleFocusGoal = sampleGoals[0];
-
 /** Entre 0 et 1, par objectif. Sera calculé à partir des données réelles en phase 6. */
 export const sampleGoalProgress: Record<string, number> = {
   'goal-1': 0.6,

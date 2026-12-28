@@ -27,5 +27,6 @@ npm run lint
 - `src/app` : routes (un fichier = une route)
 - `src/screens` : contenu des écrans
 - `src/components` : composants réutilisables
+- `src/store` : données partagées entre les écrans (Zustand)
 - `src/theme` : couleurs, espacements, arrondis
 - `docs/maquettes` : maquettes de référence

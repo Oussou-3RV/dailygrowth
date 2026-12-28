@@ -1,5 +1,4 @@
 import { ClipboardCheck, Sprout, Target } from 'lucide-react-native';
-import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { BrandHeader } from '@/components/brand-header';
@@ -11,29 +10,28 @@ import { ProgressRing } from '@/components/progress-ring';
 import { Screen } from '@/components/screen';
 import { SectionHeader } from '@/components/section-header';
 import { TaskRow } from '@/components/task-row';
-import {
-  sampleCompletedHabitIds,
-  sampleFocusGoal,
-  sampleGoalProgress,
-  sampleHabits,
-  sampleTasks,
-  sampleUserName,
-} from '@/data/sample-data';
+import { sampleGoalProgress, sampleUserName } from '@/data/sample-data';
 import { computeDailyProgress, formatPercent } from '@/services/daily-progress';
 import { formatLongDate } from '@/services/dates';
 import { isDueOn } from '@/services/habits';
 import { isForToday } from '@/services/tasks';
+import { useGrowthStore } from '@/store/growth-store';
 import { colors, spacing, typography } from '@/theme';
 
 export function HomeScreen() {
-  // État provisoire, propre à cet écran. Il sera partagé entre les écrans en phase 4.
-  const [completedHabitIds, setCompletedHabitIds] = useState(sampleCompletedHabitIds);
-  const [tasks, setTasks] = useState(sampleTasks);
+  const habits = useGrowthStore((state) => state.habits);
+  const goals = useGrowthStore((state) => state.goals);
+  const tasks = useGrowthStore((state) => state.tasks);
+  const completedHabitIds = useGrowthStore((state) => state.completedHabitIds);
+  const toggleHabit = useGrowthStore((state) => state.toggleHabit);
+  const toggleTask = useGrowthStore((state) => state.toggleTask);
 
   const today = new Date();
-  const todayHabits = sampleHabits.filter((habit) => isDueOn(habit, today));
+  const todayHabits = habits.filter((habit) => isDueOn(habit, today));
   const todayTasks = tasks.filter((task) => isForToday(task, today));
-  const focusProgress = sampleGoalProgress[sampleFocusGoal.id] ?? 0;
+  // Le premier objectif en cours. Il n'y en a pas forcément.
+  const focusGoal = goals.find((goal) => !goal.isCompleted);
+  const focusProgress = focusGoal ? (sampleGoalProgress[focusGoal.id] ?? 0) : 0;
 
   const progress = computeDailyProgress(
     todayHabits.filter((habit) => completedHabitIds.includes(habit.id)).length,
@@ -41,18 +39,6 @@ export function HomeScreen() {
     todayTasks.filter((task) => task.isDone).length,
     todayTasks.length,
   );
-
-  const toggleHabit = (habitId: string) => {
-    setCompletedHabitIds((ids) =>
-      ids.includes(habitId) ? ids.filter((id) => id !== habitId) : [...ids, habitId],
-    );
-  };
-
-  const toggleTask = (taskId: string) => {
-    setTasks((current) =>
-      current.map((task) => (task.id === taskId ? { ...task, isDone: !task.isDone } : task)),
-    );
-  };
 
   return (
     <Screen>
@@ -90,22 +76,24 @@ export function HomeScreen() {
         {todayTasks.length === 0 && <EmptyMessage message="Aucune tâche pour aujourd’hui." />}
       </View>
 
-      <Card style={styles.focus}>
-        <View style={styles.inline}>
-          <Target size={18} color={colors.primaryDark} />
-          <Text style={[typography.bodyStrong, styles.green]}>Objectif en focus</Text>
-        </View>
-        <Text style={typography.section}>{sampleFocusGoal.title}</Text>
-        <View style={styles.inline}>
-          <ProgressBar
-            ratio={focusProgress}
-            label={`Progression : ${sampleFocusGoal.title}`}
-          />
-          <Text style={[typography.bodyStrong, styles.green]}>
-            {formatPercent(focusProgress)}
-          </Text>
-        </View>
-      </Card>
+      {focusGoal && (
+        <Card style={styles.focus}>
+          <View style={styles.inline}>
+            <Target size={18} color={colors.primaryDark} />
+            <Text style={[typography.bodyStrong, styles.green]}>Objectif en focus</Text>
+          </View>
+          <Text style={typography.section}>{focusGoal.title}</Text>
+          <View style={styles.inline}>
+            <ProgressBar
+              ratio={focusProgress}
+              label={`Progression : ${focusGoal.title}`}
+            />
+            <Text style={[typography.bodyStrong, styles.green]}>
+              {formatPercent(focusProgress)}
+            </Text>
+          </View>
+        </Card>
+      )}
     </Screen>
   );
 }

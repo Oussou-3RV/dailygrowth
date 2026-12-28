@@ -1,0 +1,37 @@
+import { create } from 'zustand';
+
+import { sampleCompletedHabitIds, sampleGoals, sampleHabits, sampleTasks } from '@/data/sample-data';
+import type { Goal, Habit, Task } from '@/models';
+
+type GrowthState = {
+  habits: Habit[];
+  goals: Goal[];
+  tasks: Task[];
+  /** Habitudes complétées aujourd'hui. L'historique par date arrive en phase 5. */
+  completedHabitIds: string[];
+  toggleHabit: (habitId: string) => void;
+  toggleTask: (taskId: string) => void;
+};
+
+/**
+ * Données partagées par tous les écrans. Elles vivent en mémoire et reviennent
+ * aux exemples à chaque redémarrage, jusqu'à l'arrivée de SQLite en phase 5.
+ */
+export const useGrowthStore = create<GrowthState>()((set) => ({
+  habits: sampleHabits,
+  goals: sampleGoals,
+  tasks: sampleTasks,
+  completedHabitIds: sampleCompletedHabitIds,
+
+  toggleHabit: (habitId) =>
+    set(({ completedHabitIds }) => ({
+      completedHabitIds: completedHabitIds.includes(habitId)
+        ? completedHabitIds.filter((id) => id !== habitId)
+        : [...completedHabitIds, habitId],
+    })),
+
+  toggleTask: (taskId) =>
+    set(({ tasks }) => ({
+      tasks: tasks.map((task) => (task.id === taskId ? { ...task, isDone: !task.isDone } : task)),
+    })),
+}));
