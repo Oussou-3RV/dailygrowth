@@ -21,6 +21,8 @@ export function DueDateField({ value, onChange }: DueDateFieldProps) {
   const today = new Date();
   const todayKey = toDateKey(today);
   const tomorrowKey = toDateKey(addDays(today, 1));
+  // Une tâche en retard a une date que le calendrier n'accepte plus : il s'ouvre sur aujourd'hui.
+  const isPickable = value !== null && value >= todayKey;
   const isOtherDate = value !== null && value !== todayKey && value !== tomorrowKey;
 
   const getSelected = (): DateChoice => {
@@ -34,7 +36,7 @@ export function DueDateField({ value, onChange }: DueDateFieldProps) {
     if (choice === 'other') {
       // Le calendrier d'iOS s'ouvre avec un jour déjà surligné : ce jour devient la valeur.
       // Sur Android, la fenêtre peut être annulée, donc rien ne change avant la validation.
-      if (Platform.OS === 'ios' && value === null) onChange(todayKey);
+      if (Platform.OS === 'ios' && !isPickerOpen && !isPickable) onChange(todayKey);
       setIsPickerOpen((isOpen) => !isOpen);
       return;
     }
@@ -67,7 +69,7 @@ export function DueDateField({ value, onChange }: DueDateFieldProps) {
             locale="fr-FR"
             themeVariant="light"
             accentColor={colors.primary}
-            value={value === null ? today : fromDateKey(value)}
+            value={isPickable ? fromDateKey(value) : today}
             minimumDate={today}
             style={styles.picker}
             onValueChange={(_event, date) => {

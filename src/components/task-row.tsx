@@ -1,5 +1,5 @@
-import { Calendar, Target } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { Calendar, Pencil, Target } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Badge } from '@/components/badge';
 import { CheckMark } from '@/components/check-mark';
@@ -19,9 +19,11 @@ type TaskRowProps = {
   onToggle: () => void;
   /** Deuxième ligne : échéance et objectif associé. */
   details?: TaskDetails;
+  /** Affiche un crayon à droite de la ligne. */
+  onEdit?: () => void;
 };
 
-export function TaskRow({ task, onToggle, details }: TaskRowProps) {
+export function TaskRow({ task, onToggle, details, onEdit }: TaskRowProps) {
   const dueColor = details?.isLate ? colors.late : colors.textMuted;
 
   return (
@@ -29,7 +31,18 @@ export function TaskRow({ task, onToggle, details }: TaskRowProps) {
       label={[task.title, details?.dueLabel, details?.goalTitle].filter(Boolean).join(', ')}
       checked={task.isDone}
       onToggle={onToggle}
-      spacious={details !== undefined}>
+      spacious={details !== undefined}
+      action={
+        onEdit && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Modifier : ${task.title}`}
+            onPress={onEdit}
+            style={({ pressed }) => [styles.edit, pressed && styles.pressed]}>
+            <Pencil size={17} color={colors.textMuted} />
+          </Pressable>
+        )
+      }>
       <CheckMark checked={task.isDone} />
       <View style={styles.content}>
         <Text
@@ -66,6 +79,14 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.xs,
+  },
+  edit: {
+    width: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: {
+    opacity: 0.5,
   },
   late: {
     fontWeight: '600',

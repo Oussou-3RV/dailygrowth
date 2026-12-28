@@ -82,6 +82,9 @@ export function TasksScreen() {
             key={task.id}
             task={task}
             onToggle={() => toggleTask(task.id)}
+            onEdit={() =>
+              router.push({ pathname: '/edit-task/[taskId]', params: { taskId: task.id } })
+            }
             details={{
               dueLabel: formatDueDate(task, today),
               isLate: isLate(task, today),

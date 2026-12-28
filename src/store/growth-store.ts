@@ -12,6 +12,8 @@ type GrowthState = {
   toggleHabit: (habitId: string) => void;
   toggleTask: (taskId: string) => void;
   addTask: (draft: TaskDraft) => void;
+  updateTask: (taskId: string, draft: TaskDraft) => void;
+  deleteTask: (taskId: string) => void;
 };
 
 /**
@@ -41,4 +43,14 @@ export const useGrowthStore = create<GrowthState>()((set) => ({
       // Identifiant provisoire : SQLite le fournira en phase 5.
       tasks: [...tasks, { ...draft, id: `task-${Date.now()}`, isDone: false }],
     })),
+
+  updateTask: (taskId, { title, dueDate, goalId }) =>
+    set(({ tasks }) => ({
+      tasks: tasks.map((task) =>
+        task.id === taskId ? { ...task, title, dueDate, goalId } : task,
+      ),
+    })),
+
+  deleteTask: (taskId) =>
+    set(({ tasks }) => ({ tasks: tasks.filter((task) => task.id !== taskId) })),
 }));

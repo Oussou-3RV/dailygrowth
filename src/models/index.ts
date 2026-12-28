@@ -30,7 +30,7 @@ export type Task = {
   goalId: string | null;
 };
 
-/** Ce que l'utilisateur saisit pour créer une tâche. Le reste est ajouté par le store. */
+/** Ce que l'utilisateur saisit pour créer ou modifier une tâche. Le reste est géré par le store. */
 export type TaskDraft = Omit<Task, 'id' | 'isDone'>;
 
 export type Goal = {

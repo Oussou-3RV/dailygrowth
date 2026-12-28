@@ -9,6 +9,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="new-task" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="edit-task/[taskId]" options={{ presentation: 'modal' }} />
       </Stack>
     </>
   );

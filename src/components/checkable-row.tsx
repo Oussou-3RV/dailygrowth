@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colors, radius } from '@/theme';
 
@@ -13,47 +13,56 @@ type CheckableRowProps = {
   onToggle: () => void;
   /** Ligne plus haute, pour les écrans qui affichent plus de détails. */
   spacious?: boolean;
+  /** Bouton à droite, indépendant de la case : VoiceOver et TalkBack l'atteignent à part. */
+  action?: ReactNode;
   children: ReactNode;
 };
 
-/** Ligne entièrement tactile qui se comporte comme une case à cocher. */
+/** Ligne qui se comporte comme une grande case à cocher, avec une action facultative à droite. */
 export function CheckableRow({
   label,
   checked,
   onToggle,
   spacious = false,
+  action,
   children,
 }: CheckableRowProps) {
   return (
-    <Pressable
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
-      accessibilityLabel={label}
-      onPress={onToggle}
-      hitSlop={ROW_HIT_SLOP}
-      style={({ pressed }) => [
-        styles.row,
-        spacious && styles.spacious,
-        checked && styles.checked,
-        pressed && styles.pressed,
-      ]}>
-      {children}
-    </Pressable>
+    <View style={[styles.row, checked && styles.checked]}>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked }}
+        accessibilityLabel={label}
+        onPress={onToggle}
+        hitSlop={ROW_HIT_SLOP}
+        style={({ pressed }) => [
+          styles.checkable,
+          spacious && styles.spacious,
+          pressed && styles.pressed,
+        ]}>
+        {children}
+      </Pressable>
+      {action}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 40,
-    paddingVertical: 3,
-    paddingHorizontal: 12,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
+  },
+  checkable: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 38,
+    paddingVertical: 3,
+    paddingHorizontal: 12,
   },
   spacious: {
     paddingVertical: 8,
