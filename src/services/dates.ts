@@ -17,6 +17,17 @@ export function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
+/** Même jour, `months` mois plus tard. Le 31 janvier plus un mois donne le dernier jour de février. */
+export function addMonths(date: Date, months: number): Date {
+  // Le jour 0 d'un mois est le dernier jour du mois précédent.
+  const lastDay = new Date(date.getFullYear(), date.getMonth() + months + 1, 0).getDate();
+  return new Date(
+    date.getFullYear(),
+    date.getMonth() + months,
+    Math.min(date.getDate(), lastDay),
+  );
+}
+
 /** Nombre de jours de `from` à `to`. Négatif si `to` est déjà passé. */
 export function daysBetween(from: Date, to: Date): number {
   // L'arrondi absorbe l'heure gagnée ou perdue aux changements d'heure.
@@ -28,6 +39,11 @@ export function formatLongDate(date: Date): string {
   return capitalize(
     date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }),
   );
+}
+
+/** Exemple : « 27 mars 2027 ». */
+export function formatFullDate(date: Date): string {
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 /** Exemple : « Déc. 2027 ». */

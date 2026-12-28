@@ -1,7 +1,18 @@
-import type { Goal } from '@/models';
+import type { Goal, GoalCategory } from '@/models';
 import { daysBetween, fromDateKey } from '@/services/dates';
 
 export type GoalFilter = 'active' | 'completed' | 'all';
+
+/** Catégories proposées, dans l'ordre d'affichage. */
+export const GOAL_CATEGORIES: GoalCategory[] = [
+  'Personnel',
+  'Santé',
+  'Études',
+  'Langues',
+  'Développement',
+  'Travail',
+  'Finances',
+];
 
 /** Une échéance est « proche » à partir de trois mois. */
 const CLOSE_DEADLINE_DAYS = 90;

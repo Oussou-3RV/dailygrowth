@@ -1,6 +1,7 @@
+import { router } from 'expo-router';
 import { Calendar, Plus, Trophy } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { BrandHeader } from '@/components/brand-header';
 import { Card } from '@/components/card';
@@ -42,15 +43,17 @@ export function GoalsScreen() {
     label: `${label} (${filterGoals(goals, value).length})`,
   }));
 
+  const openNewGoal = () => {
+    // Au retour, le nouvel objectif doit être visible.
+    setFilter('active');
+    router.push('/new-goal');
+  };
+
   return (
     <Screen>
       <BrandHeader title="Mes objectifs" tagline="Visualise ce que tu veux accomplir." />
 
-      <PrimaryButton
-        label="Nouvel objectif"
-        icon={Plus}
-        onPress={() => Alert.alert('Bientôt disponible', 'La création arrive en phase 4.')}
-      />
+      <PrimaryButton label="Nouvel objectif" icon={Plus} onPress={openNewGoal} />
 
       <View style={styles.filters}>
         <FilterChips options={filterOptions} selected={filter} onSelect={setFilter} />

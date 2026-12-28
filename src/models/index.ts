@@ -36,15 +36,27 @@ export type Task = {
 /** Ce que l'utilisateur saisit pour créer ou modifier une tâche. Le reste est géré par le store. */
 export type TaskDraft = Omit<Task, 'id' | 'isDone'>;
 
+export type GoalCategory =
+  | 'Personnel'
+  | 'Santé'
+  | 'Études'
+  | 'Langues'
+  | 'Développement'
+  | 'Travail'
+  | 'Finances';
+
 export type Goal = {
   id: string;
   title: string;
-  category: string;
+  category: GoalCategory;
   icon: IconName;
   /** Échéance au format AAAA-MM-JJ. */
   targetDate: string;
   isCompleted: boolean;
 };
+
+/** Ce que l'utilisateur saisit pour créer un objectif. Le reste est géré par le store. */
+export type GoalDraft = Omit<Goal, 'id' | 'isCompleted'>;
 
 /** Les 7 derniers jours, les 30 derniers jours ou les 3 derniers mois. */
 export type StatsPeriod = 'week' | 'month' | 'quarter';

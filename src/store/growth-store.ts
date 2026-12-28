@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { sampleCompletedHabitIds, sampleGoals, sampleHabits, sampleTasks } from '@/data/sample-data';
-import type { Goal, Habit, HabitDraft, Task, TaskDraft } from '@/models';
+import type { Goal, GoalDraft, Habit, HabitDraft, Task, TaskDraft } from '@/models';
 
 type GrowthState = {
   habits: Habit[];
@@ -13,6 +13,7 @@ type GrowthState = {
   addHabit: (draft: HabitDraft) => void;
   updateHabit: (habitId: string, draft: HabitDraft) => void;
   deleteHabit: (habitId: string) => void;
+  addGoal: (draft: GoalDraft) => void;
   toggleTask: (taskId: string) => void;
   addTask: (draft: TaskDraft) => void;
   updateTask: (taskId: string, draft: TaskDraft) => void;
@@ -56,6 +57,12 @@ export const useGrowthStore = create<GrowthState>()((set) => ({
       habits: habits.filter((habit) => habit.id !== habitId),
       // Sans cela, l'habitude supprimée compterait encore parmi les complétées.
       completedHabitIds: completedHabitIds.filter((id) => id !== habitId),
+    })),
+
+  addGoal: (draft) =>
+    set(({ goals }) => ({
+      // Identifiant provisoire : SQLite le fournira en phase 5.
+      goals: [...goals, { ...draft, id: `goal-${Date.now()}`, isCompleted: false }],
     })),
 
   toggleTask: (taskId) =>

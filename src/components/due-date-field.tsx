@@ -1,10 +1,10 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { Keyboard, Platform, StyleSheet, View } from 'react-native';
 
+import { CalendarPicker } from '@/components/calendar-picker';
 import { FilterChips } from '@/components/filter-chips';
 import { addDays, formatRelativeDay, fromDateKey, toDateKey } from '@/services/dates';
-import { colors, radius, spacing } from '@/theme';
+import { spacing } from '@/theme';
 
 type DateChoice = 'none' | 'today' | 'tomorrow' | 'other';
 
@@ -60,25 +60,16 @@ export function DueDateField({ value, onChange }: DueDateFieldProps) {
         selected={getSelected()}
         onSelect={selectChoice}
       />
-      {/* iOS affiche le calendrier ici ; Android l'ouvre dans une fenêtre. */}
       {isPickerOpen && (
-        <View style={styles.calendar}>
-          <DateTimePicker
-            mode="date"
-            display="inline"
-            locale="fr-FR"
-            themeVariant="light"
-            accentColor={colors.primary}
-            value={isPickable ? fromDateKey(value) : today}
-            minimumDate={today}
-            style={styles.picker}
-            onValueChange={(_event, date) => {
-              setIsPickerOpen(false);
-              onChange(toDateKey(date));
-            }}
-            onDismiss={() => setIsPickerOpen(false)}
-          />
-        </View>
+        <CalendarPicker
+          value={isPickable ? fromDateKey(value) : today}
+          minimumDate={today}
+          onSelect={(date) => {
+            setIsPickerOpen(false);
+            onChange(toDateKey(date));
+          }}
+          onDismiss={() => setIsPickerOpen(false)}
+        />
       )}
     </View>
   );
@@ -87,12 +78,5 @@ export function DueDateField({ value, onChange }: DueDateFieldProps) {
 const styles = StyleSheet.create({
   field: {
     gap: spacing.sm,
-  },
-  picker: {
-    alignSelf: 'center',
-  },
-  calendar: {
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
   },
 });
