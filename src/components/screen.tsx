@@ -12,7 +12,10 @@ type ScreenProps = {
 export function Screen({ children }: ScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
+      {/* "handled" : un toucher agit tout de suite, même si le clavier est ouvert. */}
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {children}
+      </ScrollView>
     </SafeAreaView>
   );
 }

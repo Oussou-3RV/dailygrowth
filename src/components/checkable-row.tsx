@@ -11,11 +11,19 @@ type CheckableRowProps = {
   label: string;
   checked: boolean;
   onToggle: () => void;
+  /** Ligne plus haute, pour les écrans qui affichent plus de détails. */
+  spacious?: boolean;
   children: ReactNode;
 };
 
 /** Ligne entièrement tactile qui se comporte comme une case à cocher. */
-export function CheckableRow({ label, checked, onToggle, children }: CheckableRowProps) {
+export function CheckableRow({
+  label,
+  checked,
+  onToggle,
+  spacious = false,
+  children,
+}: CheckableRowProps) {
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -23,7 +31,12 @@ export function CheckableRow({ label, checked, onToggle, children }: CheckableRo
       accessibilityLabel={label}
       onPress={onToggle}
       hitSlop={ROW_HIT_SLOP}
-      style={({ pressed }) => [styles.row, checked && styles.checked, pressed && styles.pressed]}>
+      style={({ pressed }) => [
+        styles.row,
+        spacious && styles.spacious,
+        checked && styles.checked,
+        pressed && styles.pressed,
+      ]}>
       {children}
     </Pressable>
   );
@@ -41,6 +54,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
+  },
+  spacious: {
+    paddingVertical: 8,
   },
   checked: {
     borderColor: colors.primaryFaint,

@@ -20,6 +20,7 @@ import {
 } from '@/data/sample-data';
 import { computeDailyProgress, formatPercent } from '@/services/daily-progress';
 import { formatLongDate } from '@/services/dates';
+import { isDueOn } from '@/services/habits';
 import { colors, spacing, typography } from '@/theme';
 
 export function HomeScreen() {
@@ -27,9 +28,12 @@ export function HomeScreen() {
   const [completedHabitIds, setCompletedHabitIds] = useState(sampleCompletedHabitIds);
   const [tasks, setTasks] = useState(sampleTasks);
 
+  const today = new Date();
+  const todayHabits = sampleHabits.filter((habit) => isDueOn(habit, today));
+
   const progress = computeDailyProgress(
-    completedHabitIds.length,
-    sampleHabits.length,
+    todayHabits.filter((habit) => completedHabitIds.includes(habit.id)).length,
+    todayHabits.length,
     tasks.filter((task) => task.isDone).length,
     tasks.length,
   );
@@ -49,7 +53,7 @@ export function HomeScreen() {
   return (
     <Screen>
       <BrandHeader title={`Bonjour ${sampleUserName} 👋`} tagline="Chaque petit effort compte.">
-        <Text style={[typography.body, styles.muted]}>{formatLongDate(new Date())}</Text>
+        <Text style={[typography.body, styles.muted]}>{formatLongDate(today)}</Text>
       </BrandHeader>
 
       <Card style={styles.summary}>
@@ -63,7 +67,7 @@ export function HomeScreen() {
 
       <View style={styles.section}>
         <SectionHeader title="Habitudes du jour" icon={Sprout} href="/habits" />
-        {sampleHabits.map((habit) => (
+        {todayHabits.map((habit) => (
           <HabitRow
             key={habit.id}
             habit={habit}

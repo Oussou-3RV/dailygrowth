@@ -1,4 +1,4 @@
-import { BookOpen, CodeXml, Dumbbell, Languages, type LucideIcon } from 'lucide-react-native';
+import { BookOpen, CodeXml, Dumbbell, Flower2, Languages, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import type { HabitIconName } from '@/models';
@@ -9,6 +9,7 @@ const ICONS: Record<HabitIconName, LucideIcon> = {
   languages: Languages,
   code: CodeXml,
   dumbbell: Dumbbell,
+  flower: Flower2,
 };
 
 type HabitIconProps = {
