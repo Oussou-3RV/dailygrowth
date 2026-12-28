@@ -1,6 +1,7 @@
+import { router } from 'expo-router';
 import { ClipboardCheck, Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { BrandHeader } from '@/components/brand-header';
 import { EmptyMessage } from '@/components/empty-message';
@@ -49,6 +50,12 @@ export function TasksScreen() {
     label: `${label} (${filterTasks(tasks, value, today).length})`,
   }));
 
+  const openNewTask = () => {
+    // Au retour, la nouvelle tâche doit être visible, quel que soit le filtre d'avant.
+    setFilter('all');
+    router.push('/new-task');
+  };
+
   return (
     <Screen>
       <BrandHeader title="Mes tâches" tagline="Avance une action à la fois." />
@@ -66,7 +73,7 @@ export function TasksScreen() {
       <PrimaryButton
         label="Nouvelle tâche"
         icon={Plus}
-        onPress={() => Alert.alert('Bientôt disponible', 'La création arrive en phase 4.')}
+        onPress={openNewTask}
       />
 
       <View style={styles.list}>

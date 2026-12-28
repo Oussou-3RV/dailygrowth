@@ -25,6 +25,8 @@ export const colors = {
   chart: ['#1B6B1D', '#4BA53E', '#93D18B', '#DCF2DA'],
   /** Échéance dépassée. Toujours accompagné du texte « En retard ». */
   late: '#9A4B0B',
+  /** Champ de formulaire mal rempli. Toujours accompagné d'un message. */
+  error: '#B3261E',
 } as const;
 
 export const spacing = {

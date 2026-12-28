@@ -6,16 +6,19 @@ type FilterChipsProps<T extends string> = {
   options: { value: T; label: string }[];
   selected: T;
   onSelect: (value: T) => void;
+  /** Passe à la ligne si besoin, au lieu d'étirer les choix sur une seule ligne. */
+  wrap?: boolean;
 };
 
-/** Filtres dont un seul est actif à la fois. */
+/** Choix dont un seul est actif à la fois : filtres et formulaires. */
 export function FilterChips<T extends string>({
   options,
   selected,
   onSelect,
+  wrap = false,
 }: FilterChipsProps<T>) {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, wrap && styles.wrappingRow]}>
       {options.map(({ value, label }) => {
         const isSelected = value === selected;
         return (
@@ -25,7 +28,7 @@ export function FilterChips<T extends string>({
             accessibilityState={{ selected: isSelected }}
             hitSlop={{ top: 5, bottom: 5 }}
             onPress={() => onSelect(value)}
-            style={[styles.chip, isSelected && styles.selected]}>
+            style={[styles.chip, wrap && styles.wrappingChip, isSelected && styles.selected]}>
             <Text
               numberOfLines={1}
               style={[typography.body, styles.label, isSelected && styles.selectedLabel]}>
@@ -44,6 +47,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
   },
+  wrappingRow: {
+    flex: 0,
+    flexWrap: 'wrap',
+  },
   chip: {
     flexGrow: 1,
     alignItems: 'center',
@@ -54,6 +61,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 17,
     backgroundColor: colors.surface,
+  },
+  wrappingChip: {
+    flexGrow: 0,
+    paddingHorizontal: 10,
   },
   selected: {
     borderColor: colors.primarySoft,

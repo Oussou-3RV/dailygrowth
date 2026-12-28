@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { sampleCompletedHabitIds, sampleGoals, sampleHabits, sampleTasks } from '@/data/sample-data';
-import type { Goal, Habit, Task } from '@/models';
+import type { Goal, Habit, Task, TaskDraft } from '@/models';
 
 type GrowthState = {
   habits: Habit[];
@@ -11,6 +11,7 @@ type GrowthState = {
   completedHabitIds: string[];
   toggleHabit: (habitId: string) => void;
   toggleTask: (taskId: string) => void;
+  addTask: (draft: TaskDraft) => void;
 };
 
 /**
@@ -33,5 +34,11 @@ export const useGrowthStore = create<GrowthState>()((set) => ({
   toggleTask: (taskId) =>
     set(({ tasks }) => ({
       tasks: tasks.map((task) => (task.id === taskId ? { ...task, isDone: !task.isDone } : task)),
+    })),
+
+  addTask: (draft) =>
+    set(({ tasks }) => ({
+      // Identifiant provisoire : SQLite le fournira en phase 5.
+      tasks: [...tasks, { ...draft, id: `task-${Date.now()}`, isDone: false }],
     })),
 }));
