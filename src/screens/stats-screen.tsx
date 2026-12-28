@@ -3,6 +3,7 @@ import {
   ChartPie,
   Clock,
   Flame,
+  Hourglass,
   MoveRight,
   Target,
   TrendingDown,
@@ -22,12 +23,11 @@ import { SegmentedControl } from '@/components/segmented-control';
 import { StatTile } from '@/components/stat-tile';
 import { TimeDonut } from '@/components/time-donut';
 import { TrendIllustration } from '@/components/trend-illustration';
-import { sampleStats } from '@/data/sample-data';
 import type { StatsPeriod } from '@/models';
 import { formatPercent } from '@/services/daily-progress';
 import { fromDateKey } from '@/services/dates';
 import {
-  averageCompletion,
+  computePeriodStats,
   computeTimeShares,
   describeTrend,
   formatDuration,
@@ -57,21 +57,20 @@ export function StatsScreen() {
   const today = fromDateKey(useGrowthStore((state) => state.today));
   const [period, setPeriod] = useState<StatsPeriod>('week');
 
-  const stats = sampleStats[period];
-  const completion = averageCompletion(stats.completion);
+  const stats = computePeriodStats(period, habits, completions, today);
   const total = formatDuration(totalMinutes(stats.time));
-  const trend = getTrend(completion, stats.previousCompletion);
-  const TrendIcon = TREND_ICONS[trend];
+  const trend = getTrend(stats.success, stats.previousSuccess);
+  const TrendIcon = trend ? TREND_ICONS[trend] : Hourglass;
   // La série en cours ne dépend pas de la période choisie.
   const streak = findLongestStreak(
     habits.map((habit) => computeStreak(habit, completions, today)),
   );
 
-  const timeShares = computeTimeShares(stats.time).map((share, index) => ({
+  const timeShares = computeTimeShares(stats.time, colors.chart.length).map((share, index) => ({
     ...share,
-    id: share.habitId,
-    name: habits.find((habit) => habit.id === share.habitId)?.name ?? 'Habitude supprimée',
-    color: colors.chart[index % colors.chart.length],
+    id: share.habitId ?? 'others',
+    name: habits.find((habit) => habit.id === share.habitId)?.name ?? 'Autres',
+    color: colors.chart[index],
   }));
 
   return (
@@ -81,7 +80,11 @@ export function StatsScreen() {
       <SegmentedControl options={PERIODS} selected={period} onSelect={setPeriod} />
 
       <View style={styles.tiles}>
-        <StatTile icon={Target} value={formatPercent(completion)} label="réussite" />
+        <StatTile
+          icon={Target}
+          value={stats.success === null ? '–' : formatPercent(stats.success)}
+          label="réussite"
+        />
         <StatTile icon={Clock} value={total} label="investies" />
         <StatTile icon={Flame} value={formatStreak(streak)} label="de série" />
       </View>

@@ -1,5 +1,7 @@
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+export const DAYS_PER_WEEK = 7;
+
 /** Date locale au format « AAAA-MM-JJ », celui utilisé pour stocker les dates. */
 export function toDateKey(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -15,6 +17,16 @@ export function fromDateKey(key: string): Date {
 
 export function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+/** 0 pour lundi, 6 pour dimanche. `Date.getDay()` commence, lui, par dimanche. */
+export function daysSinceMonday(date: Date): number {
+  return (date.getDay() + 6) % DAYS_PER_WEEK;
+}
+
+/** Lundi de la même semaine. */
+export function getMonday(date: Date): Date {
+  return addDays(date, -daysSinceMonday(date));
 }
 
 /** Même jour, `months` mois plus tard. Le 31 janvier plus un mois donne le dernier jour de février. */

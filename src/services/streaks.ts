@@ -1,5 +1,5 @@
 import type { Habit, HabitCompletion } from '@/models';
-import { addDays, fromDateKey, toDateKey } from '@/services/dates';
+import { addDays, DAYS_PER_WEEK, fromDateKey, getMonday, toDateKey } from '@/services/dates';
 import { isDueOn } from '@/services/habits';
 
 /** Des jours prévus, ou des semaines pour une habitude « x fois par semaine ». */
@@ -7,8 +7,6 @@ export type Streak = {
   count: number;
   unit: 'day' | 'week';
 };
-
-const DAYS_PER_WEEK = 7;
 
 /** Série en cours d'une habitude, selon sa fréquence actuelle. */
 export function computeStreak(habit: Habit, completions: HabitCompletion[], today: Date): Streak {
@@ -71,11 +69,6 @@ function hasReachedTarget(doneDates: Set<string>, target: number, monday: Date):
     if (doneDates.has(toDateKey(addDays(monday, offset)))) done += 1;
   }
   return done >= target;
-}
-
-function getMonday(date: Date): Date {
-  // `getDay()` donne 0 pour dimanche, qui est ici le dernier jour de la semaine.
-  return addDays(date, -((date.getDay() + 6) % DAYS_PER_WEEK));
 }
 
 function toDays({ count, unit }: Streak): number {

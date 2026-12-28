@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { Frequency, Habit, HabitCompletion, HabitDraft, IconName, WeekDay } from '@/models';
+import { toDateKey } from '@/services/dates';
 
 type HabitRow = {
   id: string;
@@ -10,6 +11,8 @@ type HabitRow = {
   frequency_type: Frequency['type'];
   times_per_week: number | null;
   goal_id: string | null;
+  /** Instant en heure universelle, par exemple « 2026-12-27T21:15:00.000Z ». */
+  created_at: string;
   /** Jours réunis par `group_concat`, par exemple « 1,3,5 ». */
   week_days: string | null;
 };
@@ -27,11 +30,15 @@ export async function findHabits(db: SQLiteDatabase): Promise<Habit[]> {
     durationMinutes: row.duration_minutes,
     frequency: toFrequency(row),
     goalId: row.goal_id,
+    createdOn: toDateKey(new Date(row.created_at)),
   }));
 }
 
 /** Écrit dans deux tables : à appeler dans une transaction. */
-export async function insertHabit(db: SQLiteDatabase, habit: Habit): Promise<void> {
+export async function insertHabit(
+  db: SQLiteDatabase,
+  habit: Omit<Habit, 'createdOn'>,
+): Promise<void> {
   await db.runAsync(
     `INSERT INTO habits (id, name, icon, duration_minutes, frequency_type, times_per_week, goal_id)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,

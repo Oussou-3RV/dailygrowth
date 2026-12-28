@@ -41,17 +41,17 @@ export function CompletionChart({ points }: CompletionChartProps) {
           <View
             key={point.id}
             accessible
-            accessibilityLabel={`${point.name} : ${formatPercent(point.ratio)}`}
+            accessibilityLabel={`${point.name} : ${point.ratio === null ? 'aucune habitude prévue' : formatPercent(point.ratio)}`}
             style={styles.column}>
             <Text style={styles.value} maxFontSizeMultiplier={1.2} numberOfLines={1}>
-              {formatPercent(point.ratio)}
+              {point.ratio === null ? '–' : formatPercent(point.ratio)}
             </Text>
             <Animated.View
               style={[
                 styles.bar,
                 {
-                  height: PLOT_HEIGHT * point.ratio,
-                  backgroundColor: getBarColor(point.ratio),
+                  height: PLOT_HEIGHT * (point.ratio ?? 0),
+                  backgroundColor: getBarColor(point.ratio ?? 0),
                   transitionProperty: ['height', 'backgroundColor'],
                   transitionDuration: reduceMotion ? 0 : 280,
                   transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
