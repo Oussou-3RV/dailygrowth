@@ -35,6 +35,21 @@ export function formatMonthYear(date: Date): string {
   return capitalize(date.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }));
 }
 
+/** Première lettre du jour : « L », « M », « M »… */
+export function formatDayInitial(date: Date): string {
+  return date.toLocaleDateString('fr-FR', { weekday: 'long' }).charAt(0).toUpperCase();
+}
+
+/** Exemple : « 21 déc. ». */
+export function formatShortDate(date: Date): string {
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+}
+
+/** Exemple : « Décembre ». */
+export function formatMonth(date: Date): string {
+  return capitalize(date.toLocaleDateString('fr-FR', { month: 'long' }));
+}
+
 /** Exemples : « Hier », « Aujourd’hui », « Demain », « Ven. 1 janv. ». */
 export function formatRelativeDay(date: Date, today: Date): string {
   switch (daysBetween(today, date)) {

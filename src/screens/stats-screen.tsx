@@ -1,7 +1,203 @@
-import { ChartNoAxesColumn } from 'lucide-react-native';
+import {
+  ChartNoAxesColumn,
+  ChartPie,
+  Clock,
+  Flame,
+  MoveRight,
+  Target,
+  TrendingDown,
+  TrendingUp,
+  type LucideIcon,
+} from 'lucide-react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { ScreenPlaceholder } from '@/components/screen-placeholder';
+import { BrandHeader } from '@/components/brand-header';
+import { Card } from '@/components/card';
+import { CompletionChart } from '@/components/completion-chart';
+import { EmptyMessage } from '@/components/empty-message';
+import { Screen } from '@/components/screen';
+import { SectionHeader } from '@/components/section-header';
+import { SegmentedControl } from '@/components/segmented-control';
+import { StatTile } from '@/components/stat-tile';
+import { TimeDonut } from '@/components/time-donut';
+import { TrendIllustration } from '@/components/trend-illustration';
+import { sampleHabits, sampleStats, sampleStreaks } from '@/data/sample-data';
+import type { StatsPeriod } from '@/models';
+import { formatPercent } from '@/services/daily-progress';
+import {
+  averageCompletion,
+  computeTimeShares,
+  describeTrend,
+  formatDuration,
+  getTrend,
+  totalMinutes,
+  type TrendDirection,
+} from '@/services/stats';
+import { colors, spacing, typography } from '@/theme';
+
+const PERIODS: { value: StatsPeriod; label: string }[] = [
+  { value: 'week', label: '7 jours' },
+  { value: 'month', label: '30 jours' },
+  { value: 'quarter', label: '3 mois' },
+];
+
+const TREND_ICONS: Record<TrendDirection, LucideIcon> = {
+  up: TrendingUp,
+  down: TrendingDown,
+  stable: MoveRight,
+};
 
 export function StatsScreen() {
-  return <ScreenPlaceholder title="Statistiques" description="Observe ta progression." icon={ChartNoAxesColumn} />;
+  const [period, setPeriod] = useState<StatsPeriod>('week');
+
+  const stats = sampleStats[period];
+  const completion = averageCompletion(stats.completion);
+  const total = formatDuration(totalMinutes(stats.time));
+  const trend = getTrend(completion, stats.previousCompletion);
+  const TrendIcon = TREND_ICONS[trend];
+  // La série en cours ne dépend pas de la période choisie.
+  const streak = Math.max(0, ...Object.values(sampleStreaks));
+
+  const timeShares = computeTimeShares(stats.time).map((share, index) => ({
+    ...share,
+    id: share.habitId,
+    name: sampleHabits.find((habit) => habit.id === share.habitId)?.name ?? 'Habitude supprimée',
+    color: colors.chart[index % colors.chart.length],
+  }));
+
+  return (
+    <Screen>
+      <BrandHeader title="Statistiques" tagline="Observe ta progression." />
+
+      <SegmentedControl options={PERIODS} selected={period} onSelect={setPeriod} />
+
+      <View style={styles.tiles}>
+        <StatTile icon={Target} value={formatPercent(completion)} label="réussite" />
+        <StatTile icon={Clock} value={total} label="investies" />
+        <StatTile
+          icon={Flame}
+          value={`${streak} ${streak > 1 ? 'jours' : 'jour'}`}
+          label="de série"
+        />
+      </View>
+
+      <Card style={styles.panel}>
+        <SectionHeader title="Habitudes complétées" icon={ChartNoAxesColumn} />
+        <CompletionChart points={stats.completion} />
+      </Card>
+
+      <Card style={styles.panel}>
+        <SectionHeader title="Répartition du temps" icon={ChartPie} />
+        <View style={styles.time}>
+          <TimeDonut segments={timeShares} total={total} />
+          <View style={styles.legend}>
+            {timeShares.map(({ id, name, color, ratio, minutes }) => (
+              <View key={id} style={styles.legendRow} accessible>
+                <View style={[styles.dot, { backgroundColor: color }]} />
+                <Text style={[typography.detail, styles.name]} numberOfLines={1}>
+                  {name}
+                </Text>
+                <Text style={[typography.detail, styles.percent]}>{formatPercent(ratio)}</Text>
+                <Text style={[typography.detail, styles.duration]}>{formatDuration(minutes)}</Text>
+              </View>
+            ))}
+            {timeShares.length === 0 && <EmptyMessage message="Aucun temps enregistré." />}
+          </View>
+        </View>
+      </Card>
+
+      <Card style={styles.trend}>
+        {/* Des barres qui montent contrediraient un message de baisse. */}
+        {trend === 'up' && (
+          <View style={styles.trendIllustration}>
+            <TrendIllustration width={120} />
+          </View>
+        )}
+        <View style={styles.trendTitle}>
+          <TrendIcon size={18} color={colors.primaryDark} />
+          <Text style={[typography.bodyStrong, styles.green]}>Tendance</Text>
+        </View>
+        <Text style={[typography.bodyStrong, styles.trendText]}>
+          {describeTrend(trend, period)}
+        </Text>
+      </Card>
+    </Screen>
+  );
 }
+
+const styles = StyleSheet.create({
+  tiles: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  panel: {
+    gap: 2,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  time: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  legend: {
+    flex: 1,
+    gap: 6,
+  },
+  legendRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  dot: {
+    width: 11,
+    height: 11,
+    borderRadius: 6,
+  },
+  name: {
+    flex: 1,
+    color: colors.text,
+  },
+  percent: {
+    minWidth: 44,
+    paddingHorizontal: 6,
+    borderRadius: 9,
+    overflow: 'hidden',
+    textAlign: 'center',
+    fontWeight: '600',
+    color: colors.primaryDark,
+    backgroundColor: colors.primaryFaint,
+  },
+  duration: {
+    minWidth: 48,
+    textAlign: 'right',
+  },
+  green: {
+    color: colors.primaryDark,
+  },
+  trend: {
+    gap: 2,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+  },
+  trendIllustration: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    borderBottomRightRadius: 16,
+    overflow: 'hidden',
+  },
+  trendTitle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  trendText: {
+    // Laisse la place aux barres de l'illustration.
+    paddingRight: 72,
+  },
+});

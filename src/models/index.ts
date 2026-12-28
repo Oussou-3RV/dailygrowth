@@ -39,3 +39,29 @@ export type Goal = {
   targetDate: string;
   isCompleted: boolean;
 };
+
+/** Les 7 derniers jours, les 30 derniers jours ou les 3 derniers mois. */
+export type StatsPeriod = 'week' | 'month' | 'quarter';
+
+/** Une barre du graphique : un jour, une semaine ou un mois selon la période. */
+export type CompletionPoint = {
+  id: string;
+  /** Texte court sous la barre, par exemple « L ». */
+  label: string;
+  /** Texte complet lu par VoiceOver et TalkBack, par exemple « Lundi 21 décembre ». */
+  name: string;
+  /** Part des habitudes prévues qui ont été complétées, entre 0 et 1. */
+  ratio: number;
+};
+
+export type TimeEntry = {
+  habitId: string;
+  minutes: number;
+};
+
+export type PeriodStats = {
+  completion: CompletionPoint[];
+  time: TimeEntry[];
+  /** Réussite moyenne de la période d'avant, pour la tendance. */
+  previousCompletion: number;
+};

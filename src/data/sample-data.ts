@@ -1,5 +1,12 @@
-import type { Goal, Habit, Task } from '@/models';
-import { addDays, toDateKey } from '@/services/dates';
+import type { CompletionPoint, Goal, Habit, PeriodStats, StatsPeriod, Task } from '@/models';
+import {
+  addDays,
+  formatDayInitial,
+  formatLongDate,
+  formatMonth,
+  formatShortDate,
+  toDateKey,
+} from '@/services/dates';
 
 /**
  * DONNÉES D'EXEMPLE pour construire les écrans (phase 3).
@@ -123,4 +130,56 @@ export const sampleGoalProgress: Record<string, number> = {
   'goal-1': 0.6,
   'goal-2': 0.35,
   'goal-3': 0.2,
+};
+
+/** Les 7 derniers jours, aujourd'hui compris. */
+const weekCompletion: CompletionPoint[] = [0.4, 0.6, 0.8, 0.6, 1, 0.8, 0.8].map((ratio, index) => {
+  const date = addDays(today, index - 6);
+  return { id: toDateKey(date), label: formatDayInitial(date), name: formatLongDate(date), ratio };
+});
+
+/** Cinq tranches de 6 jours, désignées par leur premier jour. */
+const monthCompletion: CompletionPoint[] = [0.55, 0.6, 0.7, 0.65, 0.75].map((ratio, index) => {
+  const date = addDays(today, index * 6 - 29);
+  const label = formatShortDate(date);
+  return { id: toDateKey(date), label, name: `6 jours à partir du ${label}`, ratio };
+});
+
+const quarterCompletion: CompletionPoint[] = [0.5, 0.58, 0.66].map((ratio, index) => {
+  const date = new Date(today.getFullYear(), today.getMonth() + index - 2, 1);
+  return { id: toDateKey(date), label: formatMonth(date), name: formatMonth(date), ratio };
+});
+
+/** Seront calculées depuis l'historique en phase 6. */
+export const sampleStats: Record<StatsPeriod, PeriodStats> = {
+  week: {
+    completion: weekCompletion,
+    time: [
+      { habitId: 'habit-2', minutes: 300 },
+      { habitId: 'habit-1', minutes: 180 },
+      { habitId: 'habit-4', minutes: 120 },
+      { habitId: 'habit-3', minutes: 120 },
+    ],
+    previousCompletion: 0.6,
+  },
+  month: {
+    completion: monthCompletion,
+    time: [
+      { habitId: 'habit-2', minutes: 1080 },
+      { habitId: 'habit-1', minutes: 690 },
+      { habitId: 'habit-4', minutes: 480 },
+      { habitId: 'habit-3', minutes: 405 },
+    ],
+    previousCompletion: 0.65,
+  },
+  quarter: {
+    completion: quarterCompletion,
+    time: [
+      { habitId: 'habit-2', minutes: 2700 },
+      { habitId: 'habit-1', minutes: 1950 },
+      { habitId: 'habit-4', minutes: 1290 },
+      { habitId: 'habit-3', minutes: 1080 },
+    ],
+    previousCompletion: 0.63,
+  },
 };

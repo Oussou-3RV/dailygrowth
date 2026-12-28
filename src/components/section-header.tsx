@@ -7,8 +7,8 @@ import { colors, spacing, typography } from '@/theme';
 type SectionHeaderProps = {
   title: string;
   icon: LucideIcon;
-  /** Écran ouvert par « Voir tout ». */
-  href: Href;
+  /** Écran ouvert par « Voir tout ». Sans lui, le lien n'apparaît pas. */
+  href?: Href;
 };
 
 export function SectionHeader({ title, icon: Icon, href }: SectionHeaderProps) {
@@ -18,12 +18,14 @@ export function SectionHeader({ title, icon: Icon, href }: SectionHeaderProps) {
       <Text style={[typography.section, styles.title]} accessibilityRole="header">
         {title}
       </Text>
-      <Link href={href} asChild>
-        <Pressable hitSlop={8} style={styles.link} accessibilityLabel={`Voir tout : ${title}`}>
-          <Text style={[typography.detail, styles.linkText]}>Voir tout</Text>
-          <ChevronRight size={16} color={colors.primaryDark} />
-        </Pressable>
-      </Link>
+      {href && (
+        <Link href={href} asChild>
+          <Pressable hitSlop={8} style={styles.link} accessibilityLabel={`Voir tout : ${title}`}>
+            <Text style={[typography.detail, styles.linkText]}>Voir tout</Text>
+            <ChevronRight size={16} color={colors.primaryDark} />
+          </Pressable>
+        </Link>
+      )}
     </View>
   );
 }

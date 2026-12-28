@@ -21,6 +21,8 @@ export const colors = {
   checkboxBorder: '#7C8580',
   neutralSoft: '#EBEDEC',
   track: '#C9D8D0',
+  /** Graphiques, du plus foncé au plus clair. La valeur est toujours écrite à côté. */
+  chart: ['#1B6B1D', '#4BA53E', '#93D18B', '#DCF2DA'],
   /** Échéance dépassée. Toujours accompagné du texte « En retard ». */
   late: '#9A4B0B',
 } as const;
