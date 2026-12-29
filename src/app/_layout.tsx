@@ -6,6 +6,7 @@ import { AppState } from 'react-native';
 
 import { LaunchAnimation } from '@/components/launch-animation';
 import { DatabaseErrorScreen } from '@/screens/database-error-screen';
+import { msUntilTomorrow } from '@/services/dates';
 import { useGrowthStore } from '@/store/growth-store';
 
 type DataStatus = 'loading' | 'ready' | 'failed';
@@ -31,12 +32,25 @@ export default function RootLayout() {
   }, [status, load]);
 
   useEffect(() => {
-    // De retour dans l'application, le jour a pu changer : les habitudes repartent à zéro.
-    const subscription = AppState.addEventListener('change', (appState) => {
-      if (appState !== 'active') return;
+    // Le jour change à minuit, ou pendant une absence : les habitudes repartent à zéro.
+    let midnightTimer: ReturnType<typeof setTimeout>;
+    const waitForMidnight = () => {
+      clearTimeout(midnightTimer);
+      midnightTimer = setTimeout(refresh, msUntilTomorrow(new Date()));
+    };
+    const refresh = () => {
       load().catch((error: unknown) => console.error('Actualisation impossible', error));
+      waitForMidnight();
+    };
+
+    waitForMidnight();
+    const subscription = AppState.addEventListener('change', (appState) => {
+      if (appState === 'active') refresh();
     });
-    return () => subscription.remove();
+    return () => {
+      clearTimeout(midnightTimer);
+      subscription.remove();
+    };
   }, [load]);
 
   return (

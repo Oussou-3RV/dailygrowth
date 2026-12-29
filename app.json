@@ -11,6 +11,10 @@
       "bundleIdentifier": "com.oussou3rv.dailygrowth",
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "fr",
+        "CFBundleLocalizations": ["fr"]
       }
     },
     "android": {

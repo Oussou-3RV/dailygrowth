@@ -11,7 +11,7 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { BrandHeader } from '@/components/brand-header';
 import { Card } from '@/components/card';
@@ -51,10 +51,14 @@ const TREND_ICONS: Record<TrendDirection, LucideIcon> = {
   stable: MoveRight,
 };
 
+/** Au-delà, trois tuiles côte à côte couperaient les mots : elles s'empilent. */
+const STACKED_FONT_SCALE = 1.4;
+
 export function StatsScreen() {
   const habits = useGrowthStore((state) => state.habits);
   const completions = useGrowthStore((state) => state.completions);
   const today = fromDateKey(useGrowthStore((state) => state.today));
+  const { fontScale } = useWindowDimensions();
   const [period, setPeriod] = useState<StatsPeriod>('week');
 
   const stats = computePeriodStats(period, habits, completions, today);
@@ -79,7 +83,7 @@ export function StatsScreen() {
 
       <SegmentedControl options={PERIODS} selected={period} onSelect={setPeriod} />
 
-      <View style={styles.tiles}>
+      <View style={[styles.tiles, fontScale > STACKED_FONT_SCALE && styles.stackedTiles]}>
         <StatTile
           icon={Target}
           value={stats.success === null ? '–' : formatPercent(stats.success)}
@@ -137,6 +141,9 @@ const styles = StyleSheet.create({
   tiles: {
     flexDirection: 'row',
     gap: spacing.sm,
+  },
+  stackedTiles: {
+    flexDirection: 'column',
   },
   panel: {
     gap: 2,

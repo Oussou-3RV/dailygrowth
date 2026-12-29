@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing, typography } from '@/theme';
 
@@ -12,6 +12,11 @@ type FormFieldProps = {
 
 /** Un champ de formulaire : son nom, sa saisie et son erreur éventuelle. */
 export function FormField({ label, error, children }: FormFieldProps) {
+  useEffect(() => {
+    // Le message peut apparaître loin du bouton touché : VoiceOver et TalkBack le lisent aussitôt.
+    if (error) AccessibilityInfo.announceForAccessibility(error);
+  }, [error]);
+
   return (
     <View style={styles.field}>
       <Text style={typography.bodyStrong}>{label}</Text>

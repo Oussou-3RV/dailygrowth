@@ -46,6 +46,11 @@ export function daysBetween(from: Date, to: Date): number {
   return Math.round((addDays(to, 0).getTime() - addDays(from, 0).getTime()) / MS_PER_DAY);
 }
 
+/** Temps restant avant le prochain minuit, heure locale. */
+export function msUntilTomorrow(now: Date): number {
+  return addDays(now, 1).getTime() - now.getTime();
+}
+
 /** Exemple : « Dimanche 27 décembre ». */
 export function formatLongDate(date: Date): string {
   return capitalize(

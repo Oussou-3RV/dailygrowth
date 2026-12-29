@@ -6,7 +6,7 @@ type FilterChipsProps<T extends string> = {
   options: { value: T; label: string }[];
   selected: T;
   onSelect: (value: T) => void;
-  /** Passe à la ligne si besoin, au lieu d'étirer les choix sur une seule ligne. */
+  /** Garde les choix à leur largeur, au lieu de les étirer sur toute la ligne. */
   wrap?: boolean;
 };
 
@@ -45,11 +45,12 @@ const styles = StyleSheet.create({
   row: {
     flex: 1,
     flexDirection: 'row',
+    // Avec un texte agrandi, les choix ne tiennent pas toujours sur une ligne.
+    flexWrap: 'wrap',
     gap: spacing.sm,
   },
   wrappingRow: {
     flex: 0,
-    flexWrap: 'wrap',
   },
   chip: {
     flexGrow: 1,

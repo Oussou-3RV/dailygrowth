@@ -7,6 +7,7 @@ import {
   Target,
   type LucideIcon,
 } from 'lucide-react-native';
+import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, radius, spacing } from '@/theme';
@@ -56,12 +57,15 @@ export default function TabsLayout() {
         tabBarIconStyle: { height: 24 },
         tabBarLabelStyle: { marginBottom: 3, fontSize: 11, lineHeight: 14, fontWeight: '600' },
       }}>
-      {TABS.map(({ name, title, icon: Icon }) => (
+      {TABS.map(({ name, title, icon: Icon }, index) => (
         <Tabs.Screen
           key={name}
           name={name}
           options={{
             title,
+            // Sans ce texte, VoiceOver lirait « tab, 1 of 5 » en anglais. TalkBack annonce déjà l'onglet.
+            tabBarAccessibilityLabel:
+              Platform.OS === 'ios' ? `${title}, onglet ${index + 1} sur ${TABS.length}` : undefined,
             tabBarIcon: ({ color }) => <Icon color={color} size={20} />,
           }}
         />
