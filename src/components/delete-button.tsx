@@ -1,7 +1,8 @@
 import { Trash2 } from 'lucide-react-native';
 import { Alert, Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type DeleteButtonProps = {
   label: string;
@@ -17,6 +18,7 @@ type DeleteButtonProps = {
  * concurrencer l'action principale.
  */
 export function DeleteButton({ label, question, consequence, onConfirm }: DeleteButtonProps) {
+  const { size, typography } = useLayout();
   const askConfirmation = () => {
     const message = ['Cette action est définitive.', consequence].filter(Boolean).join(' ');
     Alert.alert(question, message, [
@@ -30,7 +32,7 @@ export function DeleteButton({ label, question, consequence, onConfirm }: Delete
       accessibilityRole="button"
       onPress={askConfirmation}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-      <Trash2 size={18} color={colors.error} />
+      <Trash2 size={size(18)} color={colors.error} />
       <Text style={[typography.bodyStrong, styles.label]}>{label}</Text>
     </Pressable>
   );

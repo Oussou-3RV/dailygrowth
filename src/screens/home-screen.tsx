@@ -1,30 +1,30 @@
 import { router } from 'expo-router';
-import { ClipboardCheck, Sprout, Target } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { ClipboardCheck, Sprout } from 'lucide-react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { BrandHeader } from '@/components/brand-header';
-import { Card } from '@/components/card';
-import { EditButton } from '@/components/edit-button';
+import { AddButton } from '@/components/add-button';
+import { DayProgressCard } from '@/components/day-progress-card';
 import { EmptyMessage } from '@/components/empty-message';
-import { HabitRow } from '@/components/habit-row';
-import { ProgressBar } from '@/components/progress-bar';
-import { ProgressRing } from '@/components/progress-ring';
+import { FocusGoalCard } from '@/components/focus-goal-card';
+import { HabitTile } from '@/components/habit-tile';
+import { HomeHeader } from '@/components/home-header';
+import { QuickAccess } from '@/components/quick-access';
 import { Screen } from '@/components/screen';
 import { SectionHeader } from '@/components/section-header';
 import { StarterGuide } from '@/components/starter-guide';
 import { TaskRow } from '@/components/task-row';
 import { getCompletedHabitIds } from '@/services/completions';
-import { computeDailyProgress, formatPercent } from '@/services/daily-progress';
+import { computeDailyProgress } from '@/services/daily-progress';
 import { formatLongDate, fromDateKey } from '@/services/dates';
-import {
-  computeGoalProgress,
-  formatGoalProgress,
-  NO_PROGRESS_HINT,
-} from '@/services/goal-progress';
+import { computeGoalProgress } from '@/services/goal-progress';
 import { isDueOn } from '@/services/habits';
-import { isForToday } from '@/services/tasks';
+import { isForToday, isLate } from '@/services/tasks';
+import { splitIntoRows } from '@/services/tile-rows';
 import { useGrowthStore } from '@/store/growth-store';
-import { colors, spacing, typography } from '@/theme';
+import { spacing } from '@/theme';
+
+/** Au-delà, les noms d'habitudes ne tiennent plus dans trois tuiles côte à côte. */
+const TWO_TILES_FONT_SCALE = 1.2;
 
 export function HomeScreen() {
   const userName = useGrowthStore((state) => state.userName);
@@ -35,6 +35,7 @@ export function HomeScreen() {
   const todayKey = useGrowthStore((state) => state.today);
   const toggleHabit = useGrowthStore((state) => state.toggleHabit);
   const toggleTask = useGrowthStore((state) => state.toggleTask);
+  const { fontScale } = useWindowDimensions();
 
   const today = fromDateKey(todayKey);
   const completedHabitIds = getCompletedHabitIds(completions, todayKey);
@@ -42,53 +43,49 @@ export function HomeScreen() {
   const todayTasks = tasks.filter((task) => isForToday(task, today));
   // Le premier objectif en cours. Il n'y en a pas forcément.
   const focusGoal = goals.find((goal) => !goal.isCompleted);
-  const focusProgress = focusGoal
-    ? computeGoalProgress(focusGoal, habits, tasks, completions, today)
-    : null;
 
-  const progress = computeDailyProgress(
-    todayHabits.filter((habit) => completedHabitIds.includes(habit.id)).length,
+  const doneHabits = todayHabits.filter((habit) => completedHabitIds.includes(habit.id)).length;
+  const doneTasks = todayTasks.filter((task) => task.isDone).length;
+  const overall = computeDailyProgress(
+    doneHabits,
     todayHabits.length,
-    todayTasks.filter((task) => task.isDone).length,
+    doneTasks,
     todayTasks.length,
   );
 
   const hasHabits = habits.length > 0;
+  const tilesPerRow = fontScale > TWO_TILES_FONT_SCALE ? 2 : 3;
 
   return (
-    <Screen compact>
-      <BrandHeader
-        title={userName ? `Bonjour ${userName} 👋` : 'Bonjour 👋'}
-        tagline="Chaque petit effort compte."
-        titleAction={
-          <EditButton itemName="mon prénom" onPress={() => router.push('/edit-name')} />
-        }>
-        <Text style={[typography.body, styles.muted]}>{formatLongDate(today)}</Text>
-      </BrandHeader>
+    <Screen>
+      <HomeHeader userName={userName} date={formatLongDate(today)} />
 
-      {(hasHabits || progress.total > 0) && (
-        <Card style={styles.summary}>
-          <ProgressRing ratio={progress.ratio} label={`${progress.done}/${progress.total}`} />
-          <View style={styles.divider} />
-          <View style={styles.summaryText}>
-            <Text style={typography.section}>{formatPercent(progress.ratio)} accompli</Text>
-            <Text style={[typography.body, styles.muted]}>aujourd’hui</Text>
-          </View>
-        </Card>
+      {(hasHabits || overall.total > 0) && (
+        <DayProgressCard
+          overall={overall}
+          habits={computeDailyProgress(doneHabits, todayHabits.length, 0, 0)}
+          tasks={computeDailyProgress(0, 0, doneTasks, todayTasks.length)}
+        />
       )}
+
+      <QuickAccess />
 
       {hasHabits ? (
         <View style={styles.section}>
           <SectionHeader title="Habitudes du jour" icon={Sprout} href="/habits" />
-          {todayHabits.map((habit) => (
-            <HabitRow
-              key={habit.id}
-              habit={habit}
-              completed={completedHabitIds.includes(habit.id)}
-              onToggle={() => toggleHabit(habit.id, todayKey)}
-            />
+          {splitIntoRows(todayHabits, tilesPerRow).map((row) => (
+            <View key={row[0].id} style={styles.tiles}>
+              {row.map((habit) => (
+                <HabitTile
+                  key={habit.id}
+                  habit={habit}
+                  completed={completedHabitIds.includes(habit.id)}
+                  onToggle={() => toggleHabit(habit.id, todayKey)}
+                />
+              ))}
+            </View>
           ))}
-          {todayHabits.length === 0 && <EmptyMessage message="Aucune habitude prévue aujourd’hui." />}
+          {todayHabits.length === 0 && <EmptyMessage message="Rien de prévu aujourd’hui." />}
         </View>
       ) : (
         <StarterGuide hasGoals={goals.length > 0} hasTasks={tasks.length > 0} />
@@ -96,75 +93,40 @@ export function HomeScreen() {
 
       {(hasHabits || tasks.length > 0) && (
         <View style={styles.section}>
-          <SectionHeader title="Tâches du jour" icon={ClipboardCheck} href="/tasks" />
+          <SectionHeader
+            title="Tâches du jour"
+            icon={ClipboardCheck}
+            href="/tasks"
+            action={<AddButton label="Nouvelle tâche" onPress={() => router.push('/new-task')} />}
+          />
           {todayTasks.map((task) => (
-            <TaskRow key={task.id} task={task} onToggle={() => toggleTask(task.id)} />
+            <TaskRow
+              key={task.id}
+              task={task}
+              late={isLate(task, today)}
+              onToggle={() => toggleTask(task.id)}
+            />
           ))}
-          {todayTasks.length === 0 && <EmptyMessage message="Aucune tâche pour aujourd’hui." />}
+          {todayTasks.length === 0 && <EmptyMessage message="Rien à faire aujourd’hui." />}
         </View>
       )}
 
       {focusGoal && (
-        <Card style={styles.focus}>
-          {/* Une seule ligne : l'écran doit tenir avec cinq habitudes et deux tâches. */}
-          <View style={styles.inline}>
-            <Target size={18} color={colors.primaryDark} />
-            <Text style={[typography.bodyStrong, styles.focusTitle]} numberOfLines={1}>
-              <Text style={styles.green}>En focus : </Text>
-              {focusGoal.title}
-            </Text>
-          </View>
-          {focusProgress === null ? (
-            <Text style={typography.detail}>{NO_PROGRESS_HINT}</Text>
-          ) : (
-            <View style={styles.inline}>
-              <ProgressBar ratio={focusProgress} label={`Progression : ${focusGoal.title}`} />
-              <Text style={[typography.bodyStrong, styles.green]}>
-                {formatGoalProgress(focusProgress)}
-              </Text>
-            </View>
-          )}
-        </Card>
+        <FocusGoalCard
+          goal={focusGoal}
+          progress={computeGoalProgress(focusGoal, habits, tasks, completions, today)}
+        />
       )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  muted: {
-    color: colors.textMuted,
-  },
-  green: {
-    color: colors.primaryDark,
-  },
-  summary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.lg,
-    paddingVertical: 5,
-    paddingHorizontal: spacing.lg,
-  },
-  divider: {
-    width: 1,
-    height: 44,
-    backgroundColor: colors.track,
-  },
-  summaryText: {
-    flex: 1,
-  },
   section: {
     gap: 6,
   },
-  focus: {
-    gap: spacing.xs,
-    paddingVertical: 7,
-  },
-  focusTitle: {
-    flex: 1,
-  },
-  inline: {
+  tiles: {
     flexDirection: 'row',
-    alignItems: 'center',
     gap: spacing.sm,
   },
 });

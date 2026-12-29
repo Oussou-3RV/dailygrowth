@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 
 import { colors } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type ProgressBarProps = {
   /** Entre 0 et 1. */
@@ -10,6 +11,7 @@ type ProgressBarProps = {
 };
 
 export function ProgressBar({ ratio, label }: ProgressBarProps) {
+  const { size } = useLayout();
   const reduceMotion = useReducedMotion();
   const percent = Math.round(ratio * 100);
 
@@ -19,7 +21,7 @@ export function ProgressBar({ ratio, label }: ProgressBarProps) {
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: percent }}
-      style={styles.track}>
+      style={[styles.track, { height: size(8) }]}>
       <Animated.View
         style={[
           styles.fill,
@@ -38,7 +40,6 @@ export function ProgressBar({ ratio, label }: ProgressBarProps) {
 const styles = StyleSheet.create({
   track: {
     flex: 1,
-    height: 8,
     borderRadius: 5,
     overflow: 'hidden',
     backgroundColor: colors.track,

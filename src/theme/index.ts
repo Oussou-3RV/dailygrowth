@@ -1,6 +1,4 @@
-import { StyleSheet } from 'react-native';
-
-/** Couleurs, espacements, arrondis et textes partagés par toute l'application. */
+/** Couleurs, espacements et arrondis partagés par toute l'application. */
 
 export const colors = {
   background: '#F9F9F9',
@@ -14,9 +12,13 @@ export const colors = {
   /** Carte d'un élément terminé, cartes de résumé. */
   primaryFaint: '#E8F6E9',
   /** Écran de lancement : même valeur que dans app.json. */
-  launch: '#1F7A1F',
-  /** La terre, sous le sol de l'écran de lancement. */
-  launchSoil: '#165A17',
+  launch: '#F1F9F1',
+  /** Butte de terre d'où sort la plante. */
+  launchGround: '#CBE6C9',
+  /** Fleur de l'écran de lancement. */
+  petalBack: '#8FCB86',
+  petalFront: '#B9E0B2',
+  petalHeart: '#FFD36B',
   /** Illustrations. */
   accent: '#5EB44F',
   text: '#101512',
@@ -25,6 +27,8 @@ export const colors = {
   checkboxBorder: '#7C8580',
   neutralSoft: '#EBEDEC',
   track: '#C9D8D0',
+  /** Partie vide d'un cercle de progression. */
+  ringTrack: '#DCE8DF',
   /** Graphiques, du plus foncé au plus clair. La valeur est toujours écrite à côté. */
   chart: ['#1B6B1D', '#4BA53E', '#93D18B', '#DCF2DA'],
   /** Échéance dépassée. Toujours accompagné du texte « En retard ». */
@@ -32,6 +36,16 @@ export const colors = {
   /** Champ de formulaire mal rempli. Toujours accompagné d'un message. */
   error: '#B3261E',
 } as const;
+
+/** Teintes douces des accès rapides : le fond et l'icône, assez foncée pour être bien visible. */
+export const tints = {
+  green: { background: '#DDF1DC', icon: '#1B6B1D' },
+  peach: { background: '#FCE8DD', icon: '#9A4B0B' },
+  sky: { background: '#DFEFF6', icon: '#1F5F7A' },
+  sun: { background: '#FFF1CC', icon: '#7D5500' },
+} as const;
+
+export type Tint = keyof typeof tints;
 
 export const spacing = {
   xs: 4,
@@ -46,11 +60,3 @@ export const radius = {
   md: 12,
   lg: 18,
 } as const;
-
-export const typography = StyleSheet.create({
-  title: { fontSize: 24, lineHeight: 30, fontWeight: '700', color: colors.text },
-  section: { fontSize: 17, lineHeight: 22, fontWeight: '700', color: colors.text },
-  bodyStrong: { fontSize: 15, lineHeight: 20, fontWeight: '600', color: colors.text },
-  body: { fontSize: 15, lineHeight: 20, color: colors.text },
-  detail: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
-});

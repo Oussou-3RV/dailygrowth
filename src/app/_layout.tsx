@@ -55,7 +55,7 @@ export default function RootLayout() {
 
   return (
     <>
-      <StatusBar style={isLaunching ? 'light' : 'dark'} />
+      <StatusBar style="dark" />
       {status === 'failed' && <DatabaseErrorScreen onRetry={() => setStatus('loading')} />}
       {status === 'ready' && (
         <Stack screenOptions={{ headerShown: false }}>

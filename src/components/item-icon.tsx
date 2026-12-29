@@ -3,8 +3,9 @@ import { StyleSheet, View } from 'react-native';
 
 import type { IconName } from '@/models';
 import { colors } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
-const ICONS: Record<IconName, LucideIcon> = {
+export const ITEM_ICONS: Record<IconName, LucideIcon> = {
   book: BookOpen,
   languages: Languages,
   code: CodeXml,
@@ -19,18 +20,17 @@ type ItemIconProps = {
 };
 
 export function ItemIcon({ name, active }: ItemIconProps) {
-  const Icon = ICONS[name];
+  const { size } = useLayout();
+  const Icon = ITEM_ICONS[name];
   return (
-    <View style={[styles.box, active && styles.active]}>
-      <Icon size={20} color={active ? colors.primaryDark : colors.text} />
+    <View style={[styles.box, { width: size(36), height: size(36) }, active && styles.active]}>
+      <Icon size={size(20)} color={active ? colors.primaryDark : colors.text} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   box: {
-    width: 36,
-    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,

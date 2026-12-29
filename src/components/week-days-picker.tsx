@@ -2,7 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { WeekDay } from '@/models';
 import { WEEK_DAYS } from '@/services/habits';
-import { colors, typography } from '@/theme';
+import { colors } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type WeekDaysPickerProps = {
   value: WeekDay[];
@@ -11,6 +12,7 @@ type WeekDaysPickerProps = {
 
 /** Sept cases indépendantes, du lundi au dimanche. */
 export function WeekDaysPicker({ value, onChange }: WeekDaysPickerProps) {
+  const { size, typography } = useLayout();
   const toggleDay = (day: WeekDay) => {
     onChange(value.includes(day) ? value.filter((item) => item !== day) : [...value, day]);
   };
@@ -27,7 +29,11 @@ export function WeekDaysPicker({ value, onChange }: WeekDaysPickerProps) {
             accessibilityState={{ checked: isSelected }}
             hitSlop={3}
             onPress={() => toggleDay(day)}
-            style={[styles.day, isSelected && styles.selected]}>
+            style={[
+              styles.day,
+              { width: size(40), height: size(40) },
+              isSelected && styles.selected,
+            ]}>
             <Text style={[typography.bodyStrong, styles.label, isSelected && styles.selectedLabel]}>
               {name.charAt(0)}
             </Text>
@@ -44,13 +50,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   day: {
-    width: 40,
-    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 20,
+    borderRadius: 24,
     backgroundColor: colors.surface,
   },
   selected: {

@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Landscape } from '@/components/landscape';
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type BrandHeaderProps = {
   title: string;
@@ -16,14 +17,15 @@ type BrandHeaderProps = {
 
 /** En-tête commun aux cinq écrans : logo, paysage, titre et accroche. */
 export function BrandHeader({ title, tagline, children, titleAction }: BrandHeaderProps) {
+  const { size, typography, gutter } = useLayout();
   return (
     <View>
-      <View style={styles.landscape} pointerEvents="none">
-        <Landscape width={190} />
+      <View style={[styles.landscape, { right: -gutter }]} pointerEvents="none">
+        <Landscape width={size(190)} />
       </View>
       <View style={styles.brand}>
-        <View style={styles.logo}>
-          <Sprout size={22} color={colors.primary} />
+        <View style={[styles.logo, { width: size(36), height: size(36) }]}>
+          <Sprout size={size(22)} color={colors.primary} />
         </View>
         <Text style={typography.section}>DailyGrowth</Text>
       </View>
@@ -43,7 +45,6 @@ export function BrandHeader({ title, tagline, children, titleAction }: BrandHead
 const styles = StyleSheet.create({
   landscape: {
     position: 'absolute',
-    right: -spacing.md,
     bottom: -62,
   },
   brand: {
@@ -53,8 +54,6 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   logo: {
-    width: 36,
-    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,

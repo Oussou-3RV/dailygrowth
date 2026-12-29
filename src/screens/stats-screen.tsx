@@ -37,7 +37,8 @@ import {
 } from '@/services/stats';
 import { computeStreak, findLongestStreak, formatStreak } from '@/services/streaks';
 import { useGrowthStore } from '@/store/growth-store';
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 const PERIODS: { value: StatsPeriod; label: string }[] = [
   { value: 'week', label: '7 jours' },
@@ -55,6 +56,7 @@ const TREND_ICONS: Record<TrendDirection, LucideIcon> = {
 const STACKED_FONT_SCALE = 1.4;
 
 export function StatsScreen() {
+  const { size, typography } = useLayout();
   const habits = useGrowthStore((state) => state.habits);
   const completions = useGrowthStore((state) => state.completions);
   const today = fromDateKey(useGrowthStore((state) => state.today));
@@ -122,11 +124,11 @@ export function StatsScreen() {
         {/* Des barres qui montent contrediraient un message de baisse. */}
         {trend === 'up' && (
           <View style={styles.trendIllustration}>
-            <TrendIllustration width={120} />
+            <TrendIllustration width={size(120)} />
           </View>
         )}
         <View style={styles.trendTitle}>
-          <TrendIcon size={18} color={colors.primaryDark} />
+          <TrendIcon size={size(18)} color={colors.primaryDark} />
           <Text style={[typography.bodyStrong, styles.green]}>Tendance</Text>
         </View>
         <Text style={[typography.bodyStrong, styles.trendText]}>

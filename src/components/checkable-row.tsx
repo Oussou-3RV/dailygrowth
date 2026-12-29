@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colors, radius } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 /** Agrandit la zone tactile jusqu'à la moitié de l'espace entre deux lignes. */
 const ROW_HIT_SLOP = { top: 3, bottom: 3 };
@@ -27,6 +28,8 @@ export function CheckableRow({
   action,
   children,
 }: CheckableRowProps) {
+  const { size } = useLayout();
+
   return (
     <View style={[styles.row, checked && styles.checked]}>
       <Pressable
@@ -37,7 +40,7 @@ export function CheckableRow({
         hitSlop={ROW_HIT_SLOP}
         style={({ pressed }) => [
           styles.checkable,
-          spacious && styles.spacious,
+          { minHeight: size(38), paddingVertical: size(spacious ? 8 : 3) },
           pressed && styles.pressed,
         ]}>
         {children}
@@ -60,12 +63,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    minHeight: 38,
-    paddingVertical: 3,
     paddingHorizontal: 12,
-  },
-  spacious: {
-    paddingVertical: 8,
   },
   checked: {
     borderColor: colors.primaryFaint,

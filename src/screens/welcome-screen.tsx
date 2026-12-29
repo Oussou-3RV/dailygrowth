@@ -6,7 +6,8 @@ import { Card } from '@/components/card';
 import { NameForm } from '@/components/name-form';
 import { Screen } from '@/components/screen';
 import { useGrowthStore } from '@/store/growth-store';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 const FEATURES: { icon: LucideIcon; title: string; detail: string }[] = [
   { icon: Sprout, title: 'Des habitudes', detail: 'Coche-les jour après jour.' },
@@ -16,6 +17,7 @@ const FEATURES: { icon: LucideIcon; title: string; detail: string }[] = [
 
 /** Premier lancement. La racine passe à l'Accueil dès que la réponse est enregistrée. */
 export function WelcomeScreen() {
+  const { size, typography } = useLayout();
   const setUserName = useGrowthStore((state) => state.setUserName);
 
   return (
@@ -33,8 +35,8 @@ export function WelcomeScreen() {
       <Card style={styles.features}>
         {FEATURES.map(({ icon: Icon, title, detail }) => (
           <View key={title} style={styles.feature} accessible>
-            <View style={styles.icon}>
-              <Icon size={22} color={colors.primaryDark} />
+            <View style={[styles.icon, { width: size(40), height: size(40) }]}>
+              <Icon size={size(22)} color={colors.primaryDark} />
             </View>
             <View style={styles.text}>
               <Text style={typography.bodyStrong}>{title}</Text>
@@ -60,8 +62,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   icon: {
-    width: 40,
-    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,

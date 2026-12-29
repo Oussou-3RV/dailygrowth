@@ -11,10 +11,12 @@ import { formatCompletedCount, getCompletedHabitIds } from '@/services/completio
 import { addDays, formatLongDate, fromDateKey, toDateKey } from '@/services/dates';
 import { formatFrequency } from '@/services/habits';
 import { useGrowthStore } from '@/store/growth-store';
-import { spacing, typography } from '@/theme';
+import { spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 /** Coche ou décoche les habitudes d'un jour passé. Chaque appui est enregistré aussitôt. */
 export function PastDayScreen() {
+  const { typography } = useLayout();
   const habits = useGrowthStore((state) => state.habits);
   const completions = useGrowthStore((state) => state.completions);
   const toggleHabit = useGrowthStore((state) => state.toggleHabit);

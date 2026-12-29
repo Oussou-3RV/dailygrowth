@@ -2,7 +2,8 @@ import { RotateCw } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/primary-button';
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type DatabaseErrorScreenProps = {
   onRetry: () => void;
@@ -10,6 +11,7 @@ type DatabaseErrorScreenProps = {
 
 /** Affiché à la place de l'application quand la base ne s'ouvre pas. */
 export function DatabaseErrorScreen({ onRetry }: DatabaseErrorScreenProps) {
+  const { typography } = useLayout();
   return (
     <View style={styles.screen}>
       <Text style={[typography.title, styles.text]}>Impossible d’ouvrir tes données</Text>

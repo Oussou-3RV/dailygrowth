@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, typography } from '@/theme';
+import { colors } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type SegmentedControlProps<T extends string> = {
   options: { value: T; label: string }[];
@@ -14,6 +15,7 @@ export function SegmentedControl<T extends string>({
   selected,
   onSelect,
 }: SegmentedControlProps<T>) {
+  const { size, typography } = useLayout();
   return (
     <View style={styles.track}>
       {options.map(({ value, label }) => {
@@ -27,6 +29,7 @@ export function SegmentedControl<T extends string>({
             onPress={() => onSelect(value)}
             style={({ pressed }) => [
               styles.segment,
+              { minHeight: size(30) },
               isSelected && styles.selected,
               pressed && !isSelected && styles.pressed,
             ]}>
@@ -46,15 +49,14 @@ const styles = StyleSheet.create({
     padding: 4,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 20,
+    borderRadius: 22,
     backgroundColor: colors.surface,
   },
   segment: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 30,
-    borderRadius: 15,
+    borderRadius: 18,
   },
   selected: {
     backgroundColor: colors.primary,

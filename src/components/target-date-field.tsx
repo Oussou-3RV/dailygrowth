@@ -4,7 +4,8 @@ import { Keyboard, Platform, StyleSheet, Text, View } from 'react-native';
 import { CalendarPicker } from '@/components/calendar-picker';
 import { FilterChips } from '@/components/filter-chips';
 import { addDays, addMonths, formatFullDate, fromDateKey, toDateKey } from '@/services/dates';
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 const OTHER_DATE = 'other';
 
@@ -23,6 +24,7 @@ type TargetDateFieldProps = {
 
 /** Échéance d'un objectif : une durée à partir d'aujourd'hui, ou une date précise. */
 export function TargetDateField({ value, onChange }: TargetDateFieldProps) {
+  const { typography } = useLayout();
   const [isPickerOpen, setIsPickerOpen] = useState(false);
 
   const today = new Date();

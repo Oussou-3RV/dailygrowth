@@ -11,7 +11,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { PrimaryButton } from '@/components/primary-button';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type StarterGuideProps = {
   /** Ce que l'utilisateur a déjà créé n'est plus proposé. */
@@ -21,11 +22,12 @@ type StarterGuideProps = {
 
 /** Affiché sur l'Accueil tant qu'il n'y a aucune habitude. */
 export function StarterGuide({ hasGoals, hasTasks }: StarterGuideProps) {
+  const { size, typography } = useLayout();
   return (
     <View style={styles.guide}>
       <Card style={styles.card}>
-        <View style={styles.icon}>
-          <Sprout size={30} color={colors.primaryDark} />
+        <View style={[styles.icon, { width: size(60), height: size(60) }]}>
+          <Sprout size={size(30)} color={colors.primaryDark} />
         </View>
         <Text style={[typography.section, styles.centered]}>Plante ta première habitude</Text>
         <Text style={[typography.body, styles.centered, styles.muted]}>
@@ -54,12 +56,13 @@ type GuideLinkProps = {
 };
 
 function GuideLink({ icon: Icon, label, href }: GuideLinkProps) {
+  const { size, typography } = useLayout();
   return (
     <Link href={href} asChild>
       <Pressable accessibilityRole="button" style={styles.link}>
-        <Icon size={20} color={colors.primary} />
+        <Icon size={size(20)} color={colors.primary} />
         <Text style={[typography.body, styles.linkLabel]}>{label}</Text>
-        <ChevronRight size={18} color={colors.textMuted} />
+        <ChevronRight size={size(18)} color={colors.textMuted} />
       </Pressable>
     </Link>
   );
@@ -74,12 +77,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
   },
   icon: {
-    width: 60,
-    height: 60,
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
-    borderRadius: 30,
+    borderRadius: 35,
     backgroundColor: colors.primarySoft,
   },
   centered: {

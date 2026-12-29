@@ -10,7 +10,8 @@ import { TargetIllustration } from '@/components/target-illustration';
 import type { Goal, Habit, Task } from '@/models';
 import { formatMonthYear, fromDateKey } from '@/services/dates';
 import { formatGoalProgress, NO_PROGRESS_HINT } from '@/services/goal-progress';
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type GoalCardProps = {
   goal: Goal;
@@ -23,6 +24,7 @@ type GoalCardProps = {
 };
 
 export function GoalCard({ goal, progress, habits, tasks, onEdit }: GoalCardProps) {
+  const { size, typography } = useLayout();
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
@@ -32,16 +34,16 @@ export function GoalCard({ goal, progress, habits, tasks, onEdit }: GoalCardProp
             {goal.title}
           </Text>
           <View style={styles.details}>
-            <Tag size={13} color={colors.textMuted} />
+            <Tag size={size(13)} color={colors.textMuted} />
             <Text style={[typography.detail, styles.category]} numberOfLines={1}>
               {goal.category}
             </Text>
             <View style={styles.separator} />
-            <Calendar size={13} color={colors.textMuted} />
+            <Calendar size={size(13)} color={colors.textMuted} />
             <Text style={typography.detail}>{formatMonthYear(fromDateKey(goal.targetDate))}</Text>
           </View>
         </View>
-        <TargetIllustration size={36} />
+        <TargetIllustration size={size(36)} />
         <View style={styles.edit}>
           <EditButton itemName={goal.title} onPress={onEdit} />
         </View>

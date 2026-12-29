@@ -1,6 +1,7 @@
 import { StyleSheet, Text } from 'react-native';
 
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type EmptyMessageProps = {
   message: string;
@@ -8,6 +9,7 @@ type EmptyMessageProps = {
 
 /** Affiché à la place d'une liste vide. */
 export function EmptyMessage({ message }: EmptyMessageProps) {
+  const { typography } = useLayout();
   return <Text style={[typography.body, styles.message]}>{message}</Text>;
 }
 

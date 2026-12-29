@@ -15,7 +15,8 @@ import { fromDateKey } from '@/services/dates';
 import { computeGoalProgress } from '@/services/goal-progress';
 import { countCloseDeadlines, filterGoals, type GoalFilter } from '@/services/goals';
 import { useGrowthStore } from '@/store/growth-store';
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 const FILTERS: { value: GoalFilter; label: string }[] = [
   { value: 'active', label: 'En cours' },
@@ -30,6 +31,7 @@ const EMPTY_MESSAGES: Record<GoalFilter, string> = {
 };
 
 export function GoalsScreen() {
+  const { size, typography } = useLayout();
   const goals = useGrowthStore((state) => state.goals);
   const habits = useGrowthStore((state) => state.habits);
   const tasks = useGrowthStore((state) => state.tasks);
@@ -80,10 +82,10 @@ export function GoalsScreen() {
 
       <Card style={styles.summary}>
         <View style={styles.summit}>
-          <SummitIllustration width={106} />
+          <SummitIllustration width={size(106)} />
         </View>
-        <View style={styles.trophy}>
-          <Trophy size={24} color={colors.primaryDark} />
+        <View style={[styles.trophy, { width: size(44), height: size(44) }]}>
+          <Trophy size={size(24)} color={colors.primaryDark} />
         </View>
         <View style={styles.divider} />
         <View>
@@ -91,7 +93,7 @@ export function GoalsScreen() {
             {activeCount} {activeCount > 1 ? 'objectifs actifs' : 'objectif actif'}
           </Text>
           <View style={styles.deadline}>
-            <Calendar size={14} color={colors.primaryDark} />
+            <Calendar size={size(14)} color={colors.primaryDark} />
             <Text style={[typography.detail, styles.deadlineText]}>
               {closeDeadlines} {closeDeadlines > 1 ? 'échéances proches' : 'échéance proche'}
             </Text>
@@ -124,8 +126,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   trophy: {
-    width: 44,
-    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,

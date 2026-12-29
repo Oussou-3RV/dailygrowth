@@ -7,7 +7,8 @@ import { CheckableRow } from '@/components/checkable-row';
 import { EditButton } from '@/components/edit-button';
 import { ItemIcon } from '@/components/item-icon';
 import type { Habit } from '@/models';
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type HabitRowProps = {
   habit: Habit;
@@ -20,6 +21,7 @@ type HabitRowProps = {
 };
 
 export function HabitRow({ habit, completed, onToggle, badge, onEdit }: HabitRowProps) {
+  const { size, typography } = useLayout();
   return (
     <CheckableRow
       label={[habit.name, `${habit.durationMinutes} minutes`, badge?.label].filter(Boolean).join(', ')}
@@ -31,7 +33,7 @@ export function HabitRow({ habit, completed, onToggle, badge, onEdit }: HabitRow
       <View style={styles.content}>
         <Text style={typography.bodyStrong}>{habit.name}</Text>
         <View style={styles.duration}>
-          <Clock size={13} color={colors.textMuted} />
+          <Clock size={size(13)} color={colors.textMuted} />
           <Text style={typography.detail}>{habit.durationMinutes} min</Text>
           {badge && <Badge {...badge} />}
         </View>

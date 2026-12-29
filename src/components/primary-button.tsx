@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type PrimaryButtonProps = {
   label: string;
@@ -11,12 +12,17 @@ type PrimaryButtonProps = {
 
 /** Action principale d'un écran. */
 export function PrimaryButton({ label, icon: Icon, onPress }: PrimaryButtonProps) {
+  const { size, typography } = useLayout();
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-      <Icon size={22} color={colors.surface} />
+      style={({ pressed }) => [
+        styles.button,
+        { minHeight: Math.max(44, size(44)) },
+        pressed && styles.pressed,
+      ]}>
+      <Icon size={size(22)} color={colors.surface} />
       <Text style={[typography.section, styles.label]}>{label}</Text>
     </Pressable>
   );
@@ -28,7 +34,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    minHeight: 44,
     borderRadius: radius.md,
     backgroundColor: colors.primary,
   },

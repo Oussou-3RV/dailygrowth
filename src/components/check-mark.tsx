@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 
 import { colors } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 /** Dépasse légèrement la taille finale avant de se stabiliser. */
 const SOFT_BOUNCE = cubicBezier(0.34, 1.56, 0.64, 1);
@@ -13,10 +14,11 @@ type CheckMarkProps = {
 
 /** Dessin d'une case à cocher. Le toucher est géré par la ligne qui la contient. */
 export function CheckMark({ checked }: CheckMarkProps) {
+  const { size } = useLayout();
   const reduceMotion = useReducedMotion();
 
   return (
-    <View style={styles.box}>
+    <View style={[styles.box, { width: size(22), height: size(22) }]}>
       <Animated.View
         style={[
           styles.fill,
@@ -28,7 +30,7 @@ export function CheckMark({ checked }: CheckMarkProps) {
             transitionTimingFunction: SOFT_BOUNCE,
           },
         ]}>
-        <Check size={15} strokeWidth={3} color={colors.surface} />
+        <Check size={size(15)} strokeWidth={3} color={colors.surface} />
       </Animated.View>
     </View>
   );
@@ -36,8 +38,6 @@ export function CheckMark({ checked }: CheckMarkProps) {
 
 const styles = StyleSheet.create({
   box: {
-    width: 22,
-    height: 22,
     borderWidth: 2,
     borderColor: colors.checkboxBorder,
     borderRadius: 7,

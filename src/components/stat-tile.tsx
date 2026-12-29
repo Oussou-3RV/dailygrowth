@@ -2,7 +2,8 @@ import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/card';
-import { colors, typography } from '@/theme';
+import { colors } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type StatTileProps = {
   icon: LucideIcon;
@@ -12,11 +13,12 @@ type StatTileProps = {
 
 /** Petite carte pour un chiffre clé. */
 export function StatTile({ icon: Icon, value, label }: StatTileProps) {
+  const { size, typography } = useLayout();
   return (
     <Card style={styles.tile}>
       {/* `accessible` regroupe les deux textes : « 71 % réussite » est lu d'un seul coup. */}
       <View accessible>
-        <Icon size={22} color={colors.primary} />
+        <Icon size={size(22)} color={colors.primary} />
         <Text style={[typography.section, styles.value]}>{value}</Text>
         <Text style={typography.detail}>{label}</Text>
       </View>

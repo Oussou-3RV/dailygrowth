@@ -1,7 +1,8 @@
 import { Search, X } from 'lucide-react-native';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type SearchFieldProps = {
   value: string;
@@ -11,9 +12,10 @@ type SearchFieldProps = {
 };
 
 export function SearchField({ value, placeholder, onChangeText, onClose }: SearchFieldProps) {
+  const { size, typography } = useLayout();
   return (
-    <View style={styles.field}>
-      <Search size={18} color={colors.textMuted} />
+    <View style={[styles.field, { minHeight: size(34) }]}>
+      <Search size={size(18)} color={colors.textMuted} />
       <TextInput
         autoFocus
         autoCorrect={false}
@@ -23,14 +25,14 @@ export function SearchField({ value, placeholder, onChangeText, onClose }: Searc
         placeholderTextColor={colors.textMuted}
         value={value}
         onChangeText={onChangeText}
-        style={styles.input}
+        style={[styles.input, { fontSize: typography.body.fontSize }]}
       />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Fermer la recherche"
         hitSlop={12}
         onPress={onClose}>
-        <X size={20} color={colors.textMuted} />
+        <X size={size(20)} color={colors.textMuted} />
       </Pressable>
     </View>
   );
@@ -42,17 +44,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    minHeight: 34,
     paddingHorizontal: 12,
     borderWidth: 1,
     borderColor: colors.primary,
-    borderRadius: 17,
+    borderRadius: 20,
     backgroundColor: colors.surface,
   },
   input: {
     flex: 1,
     paddingVertical: 0,
-    fontSize: typography.body.fontSize,
     color: colors.text,
   },
 });

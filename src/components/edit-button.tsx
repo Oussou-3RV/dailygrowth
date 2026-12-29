@@ -2,6 +2,7 @@ import { Pencil } from 'lucide-react-native';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { colors } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 /** Agrandit la zone tactile quand la ligne est basse. */
 const HIT_SLOP = { top: 4, bottom: 4 };
@@ -14,6 +15,7 @@ type EditButtonProps = {
 
 /** Crayon placé à droite d'une ligne. */
 export function EditButton({ itemName, onPress }: EditButtonProps) {
+  const { size } = useLayout();
   return (
     <Pressable
       accessibilityRole="button"
@@ -21,7 +23,7 @@ export function EditButton({ itemName, onPress }: EditButtonProps) {
       hitSlop={HIT_SLOP}
       onPress={onPress}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-      <Pencil size={17} color={colors.textMuted} />
+      <Pencil size={size(17)} color={colors.textMuted} />
     </Pressable>
   );
 }

@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type FormScreenProps = {
   title: string;
@@ -19,11 +20,12 @@ export function FormScreen({
   closeLabel = 'Annuler',
   children,
 }: FormScreenProps) {
+  const { typography, gutter } = useLayout();
   const { bottom } = useSafeAreaInsets();
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingHorizontal: gutter }]}>
         <Pressable accessibilityRole="button" hitSlop={12} onPress={onCancel} style={styles.side}>
           <Text style={[typography.body, styles.cancel]}>{closeLabel}</Text>
         </Pressable>
@@ -34,7 +36,10 @@ export function FormScreen({
         <View style={styles.side} />
       </View>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: bottom + spacing.lg }]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingHorizontal: gutter, paddingBottom: bottom + spacing.lg },
+        ]}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets>
         {children}
@@ -53,7 +58,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: spacing.lg,
     paddingBottom: spacing.sm,
-    paddingHorizontal: spacing.md,
   },
   side: {
     minWidth: 64,
@@ -72,6 +76,5 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: spacing.lg,
     paddingTop: spacing.sm,
-    paddingHorizontal: spacing.md,
   },
 });

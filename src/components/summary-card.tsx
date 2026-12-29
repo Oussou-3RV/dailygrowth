@@ -2,7 +2,8 @@ import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/card';
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type SummaryCardProps = {
   icon: LucideIcon;
@@ -12,10 +13,11 @@ type SummaryCardProps = {
 
 /** Résumé en haut d'une liste : une icône, un chiffre clé et une précision. */
 export function SummaryCard({ icon: Icon, title, detail }: SummaryCardProps) {
+  const { size, typography } = useLayout();
   return (
     <Card style={styles.card}>
-      <View style={styles.icon}>
-        <Icon size={30} color={colors.primaryDark} />
+      <View style={[styles.icon, { width: size(64), height: size(64) }]}>
+        <Icon size={size(30)} color={colors.primaryDark} />
       </View>
       <View style={styles.divider} />
       <View style={styles.text}>
@@ -34,11 +36,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   icon: {
-    width: 64,
-    height: 64,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 32,
+    borderRadius: 40,
     backgroundColor: colors.primarySoft,
   },
   divider: {

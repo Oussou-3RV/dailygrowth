@@ -1,12 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { colors, typography } from '@/theme';
+import { colors } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
-const SIZE = 104;
-const STROKE = 16;
-const RADIUS = (SIZE - STROKE) / 2;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 /** Petit espace blanc entre deux parts. */
 const GAP = 2;
 
@@ -18,16 +15,25 @@ type TimeDonutProps = {
 
 /** Anneau de répartition. Les valeurs exactes sont données par la légende à côté. */
 export function TimeDonut({ segments, total }: TimeDonutProps) {
+  const { size, typography } = useLayout();
+  const diameter = size(104);
+  const stroke = size(16);
+  const radius = (diameter - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+
   return (
-    <View style={styles.container} accessible accessibilityLabel={`${total} au total`}>
-      <Svg width={SIZE} height={SIZE} style={styles.svg}>
+    <View
+      style={[styles.container, { width: diameter, height: diameter }]}
+      accessible
+      accessibilityLabel={`${total} au total`}>
+      <Svg width={diameter} height={diameter} style={styles.svg}>
         {segments.length === 0 && (
           <Circle
-            cx={SIZE / 2}
-            cy={SIZE / 2}
-            r={RADIUS}
+            cx={diameter / 2}
+            cy={diameter / 2}
+            r={radius}
             stroke={colors.track}
-            strokeWidth={STROKE}
+            strokeWidth={stroke}
             fill="none"
           />
         )}
@@ -35,17 +41,17 @@ export function TimeDonut({ segments, total }: TimeDonutProps) {
           // Une part commence là où finissent les précédentes.
           const start = segments.slice(0, index).reduce((sum, segment) => sum + segment.ratio, 0);
           const gap = segments.length > 1 ? GAP : 0;
-          const length = Math.max(ratio * CIRCUMFERENCE - gap, 0);
+          const length = Math.max(ratio * circumference - gap, 0);
           return (
             <Circle
               key={id}
-              cx={SIZE / 2}
-              cy={SIZE / 2}
-              r={RADIUS}
+              cx={diameter / 2}
+              cy={diameter / 2}
+              r={radius}
               stroke={color}
-              strokeWidth={STROKE}
-              strokeDasharray={[length, CIRCUMFERENCE - length]}
-              strokeDashoffset={-start * CIRCUMFERENCE}
+              strokeWidth={stroke}
+              strokeDasharray={[length, circumference - length]}
+              strokeDashoffset={-start * circumference}
               fill="none"
             />
           );
@@ -63,8 +69,6 @@ export function TimeDonut({ segments, total }: TimeDonutProps) {
 
 const styles = StyleSheet.create({
   container: {
-    width: SIZE,
-    height: SIZE,
     alignItems: 'center',
     justifyContent: 'center',
   },

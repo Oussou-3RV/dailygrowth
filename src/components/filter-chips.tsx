@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type FilterChipsProps<T extends string> = {
   options: { value: T; label: string }[];
@@ -17,6 +18,7 @@ export function FilterChips<T extends string>({
   onSelect,
   wrap = false,
 }: FilterChipsProps<T>) {
+  const { size, typography } = useLayout();
   return (
     <View style={[styles.row, wrap && styles.wrappingRow]}>
       {options.map(({ value, label }) => {
@@ -28,7 +30,12 @@ export function FilterChips<T extends string>({
             accessibilityState={{ selected: isSelected }}
             hitSlop={{ top: 5, bottom: 5 }}
             onPress={() => onSelect(value)}
-            style={[styles.chip, wrap && styles.wrappingChip, isSelected && styles.selected]}>
+            style={[
+              styles.chip,
+              { minHeight: size(34) },
+              wrap && styles.wrappingChip,
+              isSelected && styles.selected,
+            ]}>
             <Text
               numberOfLines={1}
               style={[typography.body, styles.label, isSelected && styles.selectedLabel]}>
@@ -56,11 +63,10 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 34,
     paddingHorizontal: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 17,
+    borderRadius: 20,
     backgroundColor: colors.surface,
   },
   wrappingChip: {

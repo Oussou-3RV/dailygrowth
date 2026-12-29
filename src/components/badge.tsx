@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 export type BadgeProps = {
   label: string;
@@ -10,9 +11,10 @@ export type BadgeProps = {
 
 /** Petite pastille d'information. */
 export function Badge({ label, icon: Icon }: BadgeProps) {
+  const { size, typography } = useLayout();
   return (
     <View style={styles.badge}>
-      <Icon size={13} color={colors.primaryDark} />
+      <Icon size={size(13)} color={colors.primaryDark} />
       <Text style={[typography.detail, styles.label]}>{label}</Text>
     </View>
   );

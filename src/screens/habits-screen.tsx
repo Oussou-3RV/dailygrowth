@@ -20,6 +20,7 @@ import { filterHabits, formatFrequency, type HabitFilter } from '@/services/habi
 import { computeStreak, formatStreak, type Streak } from '@/services/streaks';
 import { useGrowthStore } from '@/store/growth-store';
 import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 const FILTERS: { value: HabitFilter; label: string }[] = [
   { value: 'all', label: 'Toutes' },
@@ -41,6 +42,7 @@ function getBadge(habit: Habit, streak: Streak): BadgeProps {
 }
 
 export function HabitsScreen() {
+  const { size } = useLayout();
   const habits = useGrowthStore((state) => state.habits);
   const completions = useGrowthStore((state) => state.completions);
   const todayKey = useGrowthStore((state) => state.today);
@@ -90,8 +92,8 @@ export function HabitsScreen() {
               accessibilityLabel="Rechercher une habitude"
               hitSlop={5}
               onPress={() => setIsSearching(true)}
-              style={styles.searchButton}>
-              <Search size={20} color={colors.text} />
+              style={[styles.searchButton, { width: size(34), height: size(34) }]}>
+              <Search size={size(20)} color={colors.text} />
             </Pressable>
             <FilterChips options={FILTERS} selected={filter} onSelect={setFilter} />
           </>
@@ -142,8 +144,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   searchButton: {
-    width: 34,
-    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

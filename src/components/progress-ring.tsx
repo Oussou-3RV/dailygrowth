@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -9,29 +9,29 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
-import { colors, typography } from '@/theme';
+import { colors } from '@/theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-
-const SIZE = 64;
-const STROKE = 8;
-const RADIUS = (SIZE - STROKE) / 2;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 type ProgressRingProps = {
   /** Entre 0 et 1. */
   ratio: number;
-  /** Texte affiché au centre, par exemple « 3/6 ». */
-  label: string;
+  diameter: number;
+  stroke: number;
+  /** Contenu placé au centre : un pourcentage ou une icône. */
+  children: ReactNode;
 };
 
-export function ProgressRing({ ratio, label }: ProgressRingProps) {
+export function ProgressRing({ ratio, diameter, stroke, children }: ProgressRingProps) {
   const progress = useSharedValue(ratio);
+  const center = diameter / 2;
+  const radius = (diameter - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
 
   useEffect(() => {
     progress.set(
       withTiming(ratio, {
-        duration: 280,
+        duration: 450,
         easing: Easing.bezier(0.23, 1, 0.32, 1),
         reduceMotion: ReduceMotion.System,
       }),
@@ -40,46 +40,42 @@ export function ProgressRing({ ratio, label }: ProgressRingProps) {
 
   // Le cercle est un trait pointillé dont on décale le début pour en cacher une partie.
   const animatedProps = useAnimatedProps(() => ({
-    strokeDashoffset: CIRCUMFERENCE * (1 - progress.get()),
+    strokeDashoffset: circumference * (1 - progress.get()),
   }));
 
   return (
-    <View style={styles.container}>
-      <Svg width={SIZE} height={SIZE} style={styles.svg}>
+    <View style={[styles.container, { width: diameter, height: diameter }]}>
+      <Svg width={diameter} height={diameter} style={styles.svg}>
         <Circle
-          cx={SIZE / 2}
-          cy={SIZE / 2}
-          r={RADIUS}
-          stroke={colors.track}
-          strokeWidth={STROKE}
+          cx={center}
+          cy={center}
+          r={radius}
+          stroke={colors.ringTrack}
+          strokeWidth={stroke}
           fill="none"
         />
         {/* À zéro, l'extrémité arrondie laisserait un point vert. */}
         {ratio > 0 && (
           <AnimatedCircle
             animatedProps={animatedProps}
-            cx={SIZE / 2}
-            cy={SIZE / 2}
-            r={RADIUS}
+            cx={center}
+            cy={center}
+            r={radius}
             stroke={colors.primary}
-            strokeWidth={STROKE}
+            strokeWidth={stroke}
             strokeLinecap="round"
-            strokeDasharray={CIRCUMFERENCE}
+            strokeDasharray={circumference}
             fill="none"
           />
         )}
       </Svg>
-      <Text style={typography.section} maxFontSizeMultiplier={1.3}>
-        {label}
-      </Text>
+      {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    width: SIZE,
-    height: SIZE,
     alignItems: 'center',
     justifyContent: 'center',
   },

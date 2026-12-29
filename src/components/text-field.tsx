@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 
-import { colors, radius, typography } from '@/theme';
+import { colors, radius } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
 type TextFieldProps = Omit<TextInputProps, 'style' | 'onFocus' | 'onBlur'> & {
   invalid?: boolean;
@@ -9,6 +10,7 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'onFocus' | 'onBlur'> & {
 
 /** Zone de saisie. Accepte toutes les propriétés de `TextInput`. */
 export function TextField({ invalid = false, ...inputProps }: TextFieldProps) {
+  const { size, typography } = useLayout();
   const [isFocused, setIsFocused] = useState(false);
 
   return (
@@ -17,20 +19,23 @@ export function TextField({ invalid = false, ...inputProps }: TextFieldProps) {
       {...inputProps}
       onFocus={() => setIsFocused(true)}
       onBlur={() => setIsFocused(false)}
-      style={[styles.input, isFocused && styles.focused, invalid && styles.invalid]}
+      style={[
+        styles.input,
+        { minHeight: size(46), fontSize: typography.body.fontSize },
+        isFocused && styles.focused,
+        invalid && styles.invalid,
+      ]}
     />
   );
 }
 
 const styles = StyleSheet.create({
   input: {
-    minHeight: 46,
     paddingVertical: 0,
     paddingHorizontal: 12,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
-    fontSize: typography.body.fontSize,
     color: colors.text,
     backgroundColor: colors.surface,
   },

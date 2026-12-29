@@ -3,9 +3,9 @@ import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated
 
 import type { CompletionPoint } from '@/models';
 import { formatPercent } from '@/services/daily-progress';
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { useLayout } from '@/theme/use-layout';
 
-const PLOT_HEIGHT = 100;
 /** Place au-dessus du plus haut trait, pour l'étiquette d'une barre à 100 %. */
 const LABEL_SPACE = 16;
 const GRID_STEPS = [1, 0.8, 0.6, 0.4, 0.2, 0];
@@ -23,13 +23,17 @@ type CompletionChartProps = {
 };
 
 export function CompletionChart({ points }: CompletionChartProps) {
+  const { size, typography } = useLayout();
+  const plotHeight = size(100);
+  // Les chiffres du graphique sont déjà petits : ils ne rétrécissent jamais.
+  const smallText = { fontSize: Math.max(11, size(11)) };
   const reduceMotion = useReducedMotion();
 
   return (
-    <View style={styles.chart}>
+    <View style={{ height: LABEL_SPACE + plotHeight + 18 }}>
       {GRID_STEPS.map((step) => (
-        <View key={step} style={[styles.gridRow, { top: LABEL_SPACE + PLOT_HEIGHT * (1 - step) }]}>
-          <Text style={styles.gridLabel} maxFontSizeMultiplier={1.2}>
+        <View key={step} style={[styles.gridRow, { top: LABEL_SPACE + plotHeight * (1 - step) }]}>
+          <Text style={[styles.gridLabel, smallText]} maxFontSizeMultiplier={1.2}>
             {formatPercent(step)}
           </Text>
           <View style={styles.gridLine} />
@@ -43,14 +47,14 @@ export function CompletionChart({ points }: CompletionChartProps) {
             accessible
             accessibilityLabel={`${point.name} : ${point.ratio === null ? 'aucune habitude prévue' : formatPercent(point.ratio)}`}
             style={styles.column}>
-            <Text style={styles.value} maxFontSizeMultiplier={1.2} numberOfLines={1}>
+            <Text style={[styles.value, smallText]} maxFontSizeMultiplier={1.2} numberOfLines={1}>
               {point.ratio === null ? '–' : formatPercent(point.ratio)}
             </Text>
             <Animated.View
               style={[
                 styles.bar,
                 {
-                  height: PLOT_HEIGHT * (point.ratio ?? 0),
+                  height: plotHeight * (point.ratio ?? 0),
                   backgroundColor: getBarColor(point.ratio ?? 0),
                   transitionProperty: ['height', 'backgroundColor'],
                   transitionDuration: reduceMotion ? 0 : 280,
@@ -58,7 +62,7 @@ export function CompletionChart({ points }: CompletionChartProps) {
                 },
               ]}
             />
-            <Text style={styles.axisLabel} maxFontSizeMultiplier={1.2} numberOfLines={1}>
+            <Text style={[typography.detail, styles.axisLabel]} maxFontSizeMultiplier={1.2} numberOfLines={1}>
               {point.label}
             </Text>
           </View>
@@ -69,9 +73,6 @@ export function CompletionChart({ points }: CompletionChartProps) {
 }
 
 const styles = StyleSheet.create({
-  chart: {
-    height: LABEL_SPACE + PLOT_HEIGHT + 18,
-  },
   gridRow: {
     position: 'absolute',
     left: 0,
@@ -84,8 +85,7 @@ const styles = StyleSheet.create({
     height: 14,
   },
   gridLabel: {
-    width: 36,
-    fontSize: 11,
+    width: 38,
     lineHeight: 14,
     textAlign: 'right',
     color: colors.textMuted,
@@ -99,14 +99,13 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'flex-end',
-    marginLeft: 44,
+    marginLeft: 46,
   },
   column: {
     flex: 1,
     alignItems: 'center',
   },
   value: {
-    fontSize: 11,
     lineHeight: 15,
     fontWeight: '600',
     color: colors.text,
@@ -115,12 +114,11 @@ const styles = StyleSheet.create({
   },
   bar: {
     width: '78%',
-    maxWidth: 36,
+    maxWidth: 42,
     borderTopLeftRadius: 5,
     borderTopRightRadius: 5,
   },
   axisLabel: {
-    ...StyleSheet.flatten(typography.detail),
     fontSize: 12,
   },
 });
