@@ -57,7 +57,7 @@ export function HomeScreen() {
   const tilesPerRow = fontScale > TWO_TILES_FONT_SCALE ? 2 : 3;
 
   return (
-    <Screen>
+    <Screen spacious>
       <HomeHeader userName={userName} date={formatLongDate(today)} />
 
       {(hasHabits || overall.total > 0) && (

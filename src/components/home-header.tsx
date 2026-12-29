@@ -13,14 +13,14 @@ type HomeHeaderProps = {
   date: string;
 };
 
-/** En-tête de l'Accueil : le logo, le prénom et la date, sans phrase en plus. */
+/** En-tête de l'Accueil : le logo, le prénom et la date, sans phrase en plus. Le paysage respire dessous. */
 export function HomeHeader({ userName, date }: HomeHeaderProps) {
   const { size, typography, gutter } = useLayout();
 
   return (
-    <View style={styles.header}>
-      <View style={[styles.landscape, { right: -gutter }]} pointerEvents="none">
-        <Landscape width={size(170)} />
+    <View style={[styles.header, { paddingTop: size(12), paddingBottom: size(44) }]}>
+      <View style={[styles.landscape, { right: -gutter, bottom: size(-76) }]} pointerEvents="none">
+        <Landscape width={size(215)} />
       </View>
       <View style={[styles.logo, { width: size(48), height: size(48) }]}>
         <Sprout size={size(28)} color={colors.primary} />
@@ -46,7 +46,6 @@ const styles = StyleSheet.create({
   },
   landscape: {
     position: 'absolute',
-    bottom: -74,
   },
   logo: {
     alignItems: 'center',
